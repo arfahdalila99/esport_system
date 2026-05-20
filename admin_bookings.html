@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="ms" dir="ltr" data-bs-theme="light" data-color-theme="Purple_Theme" data-layout="vertical">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" type="image/png" href="/siscontoh/assets/monster/images/logos/favicon.png" />
+  <link rel="stylesheet" href="/siscontoh/assets/monster/css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>E-SPORT: Pengurusan Admin</title>
+
+  <style>
+    /* Global Typography & Background */
+    body {
+      font-family: 'Outfit', sans-serif !important;
+      background: #f8fafc;
+      /* Lighter background */
+      background-attachment: fixed;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .card-title,
+    .fw-semibold {
+      font-family: 'Outfit', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+
+    /* Glassmorphism Cards */
+    .stat-card {
+      background: rgba(255, 255, 255, 0.7) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.5) !important;
+      border-radius: 1.25rem !important;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04) !important;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 50px rgba(118, 62, 189, 0.1) !important;
+      border-color: rgba(118, 62, 189, 0.2) !important;
+    }
+
+    /* Sidebar & Layout Transitions */
+    #main-wrapper .body-wrapper {
+      transition: margin-left 0.2s ease-in-out;
+    }
+
+    @media (min-width: 768px) {
+      #main-wrapper .left-sidebar {
+        left: 0 !important;
+      }
+
+      body[data-sidebartype="full"] #main-wrapper .body-wrapper {
+        margin-left: 260px;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .body-wrapper {
+        margin-left: 60px;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar {
+        width: 60px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar .brand-logo {
+        padding: 0 12px;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar .hide-menu {
+        display: none;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar:hover {
+        width: 260px;
+        z-index: 50;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar:hover .hide-menu {
+        display: inline-block;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar:hover .brand-logo {
+        padding: 0 24px;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      #main-wrapper .body-wrapper {
+        margin-left: 0 !important;
+      }
+    }
+
+    /* App Header Enhancements */
+    .app-header {
+      background: transparent !important;
+      box-shadow: none !important;
+      position: relative !important;
+      /* Move header to flow */
+    }
+
+    .body-wrapper {
+      padding-top: 0 !important;
+      /* Remove top padding that causes gap */
+    }
+
+    .app-header .navbar {
+      min-height: 50px;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .app-header .nav-icon-hover {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .app-header .nav-icon-hover:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    /* Table Enhancements */
+    .table-responsive {
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    .table {
+      margin-bottom: 0;
+    }
+
+    .table> :not(caption)>*>* {
+      padding: 1.25rem 1rem;
+      border-bottom-color: rgba(0, 0, 0, 0.03);
+    }
+
+    .table-light th {
+      background-color: rgba(243, 244, 249, 0.8) !important;
+      color: #5a6a85;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    tbody tr {
+      transition: all 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background-color: rgba(118, 62, 189, 0.03) !important;
+    }
+
+    /* Page Header */
+    .page-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1a202c 0%, #4a5568 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Sidebar Tweaks */
+    .left-sidebar {
+      background: rgba(255, 255, 255, 0.9) !important;
+      backdrop-filter: blur(10px);
+      border-right: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .sidebar-link.active {
+      background: linear-gradient(135deg, rgba(118, 62, 189, 0.1) 0%, rgba(118, 62, 189, 0.05) 100%) !important;
+      color: #763ebd !important;
+      border-radius: 0.75rem;
+    }
+
+    /* Filter Form */
+    .filter-box {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      border: 1px solid rgba(118, 62, 189, 0.1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+    }
+
+    .form-control {
+      border-radius: 0.5rem;
+    }
+
+    /* Stats Widget */
+    .stat-widget {
+      background: linear-gradient(135deg, #763ebd 0%, #9d69de 100%);
+      border-radius: 1rem;
+      color: white;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      box-shadow: 0 10px 30px rgba(118, 62, 189, 0.3);
+    }
+
+    .stat-widget .icon {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    /* Dark Mode Overrides */
+    [data-bs-theme="dark"] body {
+      background: linear-gradient(135deg, #0b0f19 0%, #151b28 100%) !important;
+      color: #e2e8f0;
+    }
+
+    [data-bs-theme="dark"] .stat-card,
+    [data-bs-theme="dark"] .left-sidebar,
+    [data-bs-theme="dark"] .card,
+    [data-bs-theme="dark"] .filter-box {
+      background: rgba(30, 41, 59, 0.7) !important;
+      border-color: rgba(255, 255, 255, 0.05) !important;
+      color: white !important;
+    }
+
+    [data-bs-theme="dark"] .text-dark {
+      color: #f8fafc !important;
+    }
+
+    [data-bs-theme="dark"] .table {
+      color: #cbd5e1 !important;
+    }
+
+    [data-bs-theme="dark"] .table-light th {
+      background-color: rgba(15, 23, 42, 0.5) !important;
+      color: #94a3b8 !important;
+    }
+
+    [data-bs-theme="dark"] .btn-light {
+      background-color: #334155 !important;
+      border-color: #475569 !important;
+      color: white !important;
+    }
+
+    [data-bs-theme="dark"] .form-control {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: white !important;
+    }
+
+    [data-bs-theme="dark"] .dropdown-menu {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+
+    /* ====== PAGINATION ====== */
+    .pagination-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0.5rem 0;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pagination .page-link {
+      border-radius: 8px !important;
+      margin: 0 2px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: #763ebd;
+      border-color: rgba(118, 62, 189, 0.15);
+      transition: all 0.2s;
+    }
+
+    .pagination .page-item.active .page-link {
+      background: #763ebd;
+      border-color: #763ebd;
+      color: white;
+    }
+
+    .pagination .page-link:hover:not(.active) {
+      background: rgba(118, 62, 189, 0.08);
+    }
+
+    .page-info-text {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    /* ====== RED NOTIFICATION BADGE ====== */
+    .notif-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: 0.62rem;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      line-height: 1;
+      border: 2px solid #fff;
+      background: #ef4444;
+      color: white;
+    }
+
+    /* ====== VIEW BOOKING MODAL ====== */
+    .booking-detail-modal .modal-content {
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+
+    .booking-detail-header {
+      background: linear-gradient(135deg, #763ebd 0%, #a855f7 100%);
+      padding: 1.5rem 1.75rem;
+      color: white;
+    }
+
+    .detail-section {
+      background: rgba(118, 62, 189, 0.04);
+      border: 1px solid rgba(118, 62, 189, 0.1);
+      border-radius: 0.875rem;
+      padding: 1.25rem;
+    }
+
+    .detail-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 0.2rem;
+    }
+
+    .detail-value {
+      font-weight: 600;
+      color: #1e293b;
+      font-size: 0.92rem;
+    }
+
+    [data-bs-theme="dark"] .detail-section {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    [data-bs-theme="dark"] .detail-value {
+      color: #e2e8f0;
+    }
+
+    /* ====== PAGINATION ====== */
+    .pagination-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0.5rem 0;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pagination .page-link {
+      border-radius: 8px !important;
+      margin: 0 2px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: #763ebd;
+      border-color: rgba(118, 62, 189, 0.15);
+      transition: all 0.2s;
+    }
+
+    .pagination .page-item.active .page-link {
+      background: #763ebd;
+      border-color: #763ebd;
+      color: white;
+    }
+
+    .pagination .page-link:hover:not(.active) {
+      background: rgba(118, 62, 189, 0.08);
+    }
+
+    .page-info-text {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    /* ====== RED NOTIFICATION BADGE ====== */
+    .notif-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: 0.62rem;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      line-height: 1;
+      border: 2px solid #fff;
+      background: #ef4444;
+      color: white;
+    }
+  </style>
+</head>
+
+<body data-sidebartype="full">
+  <div class="preloader">
+    <img src="/siscontoh/assets/monster/images/logos/favicon.png" alt="loader" class="lds-ripple img-fluid" />
+  </div>
+
+  <div id="main-wrapper">
+    <!-- Sidebar -->
+    <aside class="left-sidebar with-vertical">
+      <div>
+        <div class="brand-logo d-flex align-items-center justify-content-between px-4" style="height: 70px;">
+          <a href="dashboard.html" class="text-nowrap logo-img d-flex align-items-center gap-2 text-decoration-none">
+            <div class="bg-primary text-white d-flex align-items-center justify-content-center"
+              style="width: 40px; height: 40px; border-radius: 10px;">
+              <i class="ti ti-trophy" style="font-size: 1.5rem;"></i>
+            </div>
+            <b class="fs-5 text-dark">E-SPORT <span class="text-primary">UMT</span></b>
+          </a>
+          <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
+            <i class="ti ti-x fs-8"></i>
+          </div>
+        </div>
+        <nav class="sidebar-nav scroll-sidebar mt-4" data-simplebar>
+          <ul id="sidebarnav">
+            <li class="nav-small-cap">
+              <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+              <span class="hide-menu">Menu Pengguna</span>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="dashboard.html" aria-expanded="false">
+                <i class="ti ti-layout-dashboard"></i>
+                <span class="hide-menu">Laman Utama</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="booking.html" aria-expanded="false">
+                <i class="ti ti-file-plus"></i>
+                <span class="hide-menu">Buat Tempahan</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="my_bookings.html" aria-expanded="false">
+                <i class="ti ti-clipboard-list"></i>
+                <span class="hide-menu">Tempahan Saya</span>
+              </a>
+            </li>
+            <li class="nav-small-cap mt-4">
+              <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+              <span class="hide-menu">Menu Admin</span>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="admin_dashboard.html" aria-expanded="false">
+                <i class="ti ti-chart-pie"></i>
+                <span class="hide-menu">Dashboard Analitik</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link active mb-2" href="admin_bookings.html" aria-expanded="false">
+                <i class="ti ti-shield-check"></i>
+                <span class="hide-menu">Pengurusan Tempahan</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="admin_equipment.html" aria-expanded="false">
+                <i class="ti ti-package"></i>
+                <span class="hide-menu">Pengurusan Alatan</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="admin_users.html" aria-expanded="false">
+                <i class="ti ti-users"></i>
+                <span class="hide-menu">Pengurusan Admin</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="admin_report.html" aria-expanded="false">
+                <i class="ti ti-file-analytics"></i>
+                <span class="hide-menu">Laporan Tempahan</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="body-wrapper">
+      <header class="app-header bg-transparent border-0 pt-0 shadow-none">
+        <nav class="navbar navbar-expand-lg navbar-light py-0 px-4">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link sidebartoggler nav-icon-hover ms-n3 text-dark" id="headerCollapse"
+                href="javascript:void(0)">
+                <i class="ti ti-menu-2" style="font-size: 1.5rem;"></i>
+              </a>
+            </li>
+          </ul>
+          <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
+            <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end">
+              <!-- Theme Toggle -->
+              <li class="nav-item">
+                <a class="nav-link nav-icon-hover text-dark" href="javascript:void(0)" id="theme-toggle">
+                  <i class="ti ti-moon fs-7" id="theme-icon"></i>
+                </a>
+              </li>
+              <!-- Notification -->
+              <li class="nav-item dropdown">
+                <a class="nav-link nav-icon-hover text-dark" href="javascript:void(0)" id="drop2"
+                  data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="ti ti-bell" style="font-size: 1.25rem;"></i>
+                  <span class="notif-badge" id="notification_dot">0</span>
+                </a>
+                <div class="dropdown-menu content-dd dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2"
+                  style="min-width: 300px;">
+                  <div class="d-flex align-items-center justify-content-between py-3 px-7">
+                    <h5 class="mb-0 fs-5 fw-semibold">Notifikasi</h5>
+                    <span class="badge bg-primary rounded-4 px-3 py-1 lh-sm" id="notification_count">0 Baru</span>
+                  </div>
+                  <div class="message-body" id="notification_list"
+                    style="max-height: 350px; overflow-y: auto !important;">
+                    <div class="py-6 px-7 text-center text-muted">Tiada notifikasi baru</div>
+                  </div>
+                  <div class="py-4 px-7 mb-1">
+                    <button class="btn btn-outline-danger w-100" onclick="clearAdminNotifications()">Padam Semua
+                      Notifikasi</button>
+                  </div>
+                </div>
+              </li>
+              <!-- Profile -->
+              <li class="nav-item dropdown">
+                <a class="nav-link pe-0" href="javascript:void(0)" id="drop1" data-bs-toggle="dropdown"
+                  aria-expanded="false">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="d-none d-md-block text-dark fw-medium fs-3 admin-name-text">Admin E-Sport</span>
+                    <img src="" class="rounded-circle admin-avatar-img" width="35" height="35" alt="user">
+                  </div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop1"
+                  style="min-width: 240px;">
+                  <div class="profile-dropdown position-relative" data-simplebar>
+                    <div class="py-3 px-7 pb-0">
+                      <h5 class="mb-0 fs-5 fw-semibold">Profil Admin</h5>
+                    </div>
+                    <div class="d-flex align-items-center py-9 mx-7 border-bottom">
+                      <img src="" class="rounded-circle admin-avatar-img" width="45" height="45" alt="user">
+                      <div class="ms-3">
+                        <h5 class="mb-1 fs-3 admin-name-text">Admin E-Sport</h5>
+                        <span class="mb-1 d-block text-muted small">Administrator</span>
+                        <p class="mb-0 d-flex align-items-center gap-2 small">
+                          <i class="ti ti-mail fs-4"></i> <span class="admin-email-text">admin@umt.edu.my</span>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="message-body">
+                      <a href="admin_profile.html" class="py-8 px-7 d-flex align-items-center dropdown-item">
+                        <span class="d-flex align-items-center justify-content-center bg-light rounded-1 p-6">
+                          <i class="ti ti-user-circle text-primary fs-7"></i>
+                        </span>
+                        <div class="w-75 d-inline-block v-middle ps-3">
+                          <h6 class="mb-1 fs-3 fw-semibold lh-base">Profil Pentadbir</h6>
+                          <span class="fs-2 d-block text-body-secondary">Tetapan Akaun Admin</span>
+                        </div>
+                      </a>
+                    </div>
+                    <div class="d-grid py-4 px-7 pt-8">
+                      <button class="btn btn-outline-primary" onclick="logout()">Log Keluar</button>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </header>
+
+      <div class="container-fluid pt-0 pb-4 px-4">
+
+        <!-- Header Section -->
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+          <div>
+            <h4 class="page-title mb-2">Papan Pemuka Admin</h4>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0 bg-transparent p-0">
+                <li class="breadcrumb-item"><a href="dashboard.html" class="text-muted text-decoration-none"><i
+                      class="ti ti-home me-1"></i>E-SPORT</a></li>
+                <li class="breadcrumb-item active text-primary fw-medium" aria-current="page">Pengurusan Tempahan</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+
+        <!-- Advanced Filter & Search Section -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <div class="card stat-card mb-0 shadow-sm border-0">
+              <div class="card-body p-3">
+                <div class="row g-3 align-items-end">
+                  <!-- Search -->
+                  <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Carian</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0"><i class="ti ti-search small"></i></span>
+                      <input type="text" class="form-control bg-light border-start-0 ps-0" id="table_search"
+                        placeholder="Cari ID, Nama, Matrik...">
+                    </div>
+                  </div>
+                  <!-- Year -->
+                  <div class="col-lg-2 col-md-3 col-6">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Tahun</label>
+                    <select class="form-select bg-light border-0" id="filter_year">
+                      <option value="all">Semua Tahun</option>
+                      <option value="2024">2024</option>
+                      <option value="2025">2025</option>
+                      <option value="2026">2026</option>
+                    </select>
+                  </div>
+                  <!-- Month -->
+                  <div class="col-lg-2 col-md-3 col-6">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Bulan</label>
+                    <select class="form-select bg-light border-0" id="filter_month">
+                      <option value="all">Semua Bulan</option>
+                      <option value="0">Januari</option>
+                      <option value="1">Februari</option>
+                      <option value="2">Mac</option>
+                      <option value="3">April</option>
+                      <option value="4">Mei</option>
+                      <option value="5">Jun</option>
+                      <option value="6">Julai</option>
+                      <option value="7">Ogos</option>
+                      <option value="8">September</option>
+                      <option value="9">Oktober</option>
+                      <option value="10">November</option>
+                      <option value="11">Disember</option>
+                    </select>
+                  </div>
+                  <!-- Hour -->
+                  <div class="col-lg-2 col-md-3 col-6">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Jam (Mula)</label>
+                    <select class="form-select bg-light border-0" id="filter_hour">
+                      <option value="all">Semua Jam</option>
+                      <option value="08">08:00</option>
+                      <option value="09">09:00</option>
+                      <option value="10">10:00</option>
+                      <option value="11">11:00</option>
+                      <option value="12">12:00</option>
+                      <option value="14">14:00</option>
+                      <option value="15">15:00</option>
+                      <option value="16">16:00</option>
+                      <option value="17">17:00</option>
+                      <option value="20">20:00</option>
+                      <option value="21">21:00</option>
+                      <option value="22">22:00</option>
+                    </select>
+                  </div>
+                  <!-- Status -->
+                  <div class="col-lg-2 col-md-3 col-6">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Status</label>
+                    <select class="form-select bg-light border-0" id="filter_status">
+                      <option value="All">Semua Status</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Approved">Approved</option>
+                      <option value="Rejected">Rejected</option>
+                      <option value="Returned">Returned</option>
+                    </select>
+                  </div>
+                  <!-- Reset -->
+                  <div class="col-lg-1 col-md-12">
+                    <button class="btn btn-light w-100 p-2 text-danger border" onclick="resetFilters()"
+                      title="Reset Filter">
+                      <i class="ti ti-refresh"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Venue Card -->
+        <div class="row">
+          <div class="col-12">
+            <div class="card w-100 stat-card">
+              <div class="card-body p-4 p-md-5">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                  <div class="d-flex align-items-center gap-3">
+                    <div
+                      class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center"
+                      style="width: 48px; height: 48px;">
+                      <i class="ti ti-users" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <div>
+                      <h5 class="card-title fw-bold mb-1 fs-5">Senarai Permohonan Tempahan</h5>
+                      <p class="card-subtitle text-muted mb-0">Luluskan atau tolak tempahan pengguna</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table align-middle text-nowrap mb-0" id="admin_bookings_table">
+                    <thead class="table-light">
+                      <tr>
+                        <th class="ps-4 rounded-start">ID / Tarikh Mohon</th>
+                        <th>Butiran Tempahan</th>
+                        <th>Jadual Mula - Tamat</th>
+                        <th>Tujuan</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4 rounded-end">Tindakan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Populated by JS -->
+                    </tbody>
+                  </table>
+                  <div class="pagination-wrapper" id="pagination_admin_bookings"></div>
+                  <div id="no_data_message" class="text-center py-5 d-none">
+                    <i class="ti ti-inbox text-muted mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="fw-bold text-muted">Tiada Permohonan Rekod</h5>
+                    <p class="text-muted">Tiada tempahan yang dijumpai dalam julat tarikh ini.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== BOOKING DETAIL MODAL ====== -->
+  <div class="modal fade booking-detail-modal" id="bookingDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="booking-detail-header d-flex align-items-center justify-content-between">
+          <div>
+            <p class="text-white opacity-75 mb-1 small">NO. RUJUKAN</p>
+            <h4 class="fw-bold mb-0" id="detail_booking_id">-</h4>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span id="detail_status_badge"></span>
+            <button class="btn btn-sm btn-light btn-close-modal" data-bs-dismiss="modal">
+              <i class="ti ti-x"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <!-- Maklumat Pemohon -->
+            <div class="col-md-6">
+              <div class="detail-section h-100">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                  <i class="ti ti-user text-primary"></i>
+                  <span class="detail-label mb-0" style="font-size:0.75rem;">MAKLUMAT PEMOHON</span>
+                </div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <img id="detail_user_avatar" src="" width="52" height="52" class="rounded-circle border" alt="avatar">
+                  <div>
+                    <div class="fw-bold" id="detail_user_name">-</div>
+                    <div class="small text-muted">Pelajar / Pengguna</div>
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <div class="detail-label">No. Matrik</div>
+                  <div class="detail-value" id="detail_user_matrik">-</div>
+                </div>
+                <div class="mb-2">
+                  <div class="detail-label">E-mel</div>
+                  <div class="detail-value" id="detail_user_email">-</div>
+                </div>
+                <div>
+                  <div class="detail-label">No. Telefon</div>
+                  <div class="detail-value" id="detail_user_phone">-</div>
+                </div>
+              </div>
+            </div>
+            <!-- Maklumat Item -->
+            <div class="col-md-6">
+              <div class="detail-section h-100">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                  <i class="ti ti-package text-primary"></i>
+                  <span class="detail-label mb-0" style="font-size:0.75rem;">MAKLUMAT TEMPAHAN</span>
+                </div>
+                <div class="mb-2">
+                  <div class="detail-label">Item Ditempah</div>
+                  <div class="detail-value" id="detail_item">-</div>
+                </div>
+                <div class="mb-2">
+                  <div class="detail-label">Jenis</div>
+                  <div class="detail-value" id="detail_type">-</div>
+                </div>
+                <div class="mb-2" id="detail_qty_row">
+                  <div class="detail-label">Kuantiti</div>
+                  <div class="detail-value" id="detail_qty">-</div>
+                </div>
+                <div>
+                  <div class="detail-label">Tujuan</div>
+                  <div class="detail-value" id="detail_purpose" style="white-space:normal;">-</div>
+                </div>
+              </div>
+            </div>
+            <!-- Maklumat Tarikh -->
+            <div class="col-12">
+              <div class="detail-section">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                  <i class="ti ti-calendar text-primary"></i>
+                  <span class="detail-label mb-0" style="font-size:0.75rem;">MAKLUMAT JADUAL</span>
+                </div>
+                <div class="row g-3 text-center">
+                  <div class="col-5">
+                    <div class="detail-label">TARIKH &amp; MASA MULA</div>
+                    <div class="fw-bold text-primary fs-5" id="detail_start">-</div>
+                  </div>
+                  <div class="col-2 d-flex align-items-center justify-content-center">
+                    <i class="ti ti-arrow-right text-muted fs-5"></i>
+                  </div>
+                  <div class="col-5">
+                    <div class="detail-label">TARIKH &amp; MASA TAMAT</div>
+                    <div class="fw-bold text-success fs-5" id="detail_end">-</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header border-bottom-0 pt-4 px-4">
+          <h5 class="modal-title fw-bold" id="searchModalLabel">Carian Pantas Admin</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="input-group mb-3 shadow-sm rounded-3 overflow-hidden border">
+            <span class="input-group-text bg-white border-0"><i class="ti ti-search"></i></span>
+            <input type="text" class="form-control border-0 py-3" placeholder="Cari ID tempahan, nama item..."
+              id="search_input">
+            <button class="btn btn-primary px-4" type="button" id="btn_search_submit">Cari</button>
+          </div>
+          <div class="text-muted small">Cari melalui: "BKG-", "Bola", "Futsal"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/siscontoh/assets/monster/libs/jquery/dist/jquery.min.js"></script>
+  <script src="/siscontoh/assets/monster/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/siscontoh/assets/monster/libs/simplebar/dist/simplebar.min.js"></script>
+  <script src="/siscontoh/assets/monster/js/theme/app.init.js"></script>
+  <script src="/siscontoh/assets/monster/js/theme/theme.js"></script>
+  <script src="/siscontoh/assets/monster/js/theme/app.min.js"></script>
+  <script src="/siscontoh/assets/monster/js/theme/sidebarmenu.js"></script>
+
+  <script>
+    function updateStatus(id, newStatus) {
+      let bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const index = bookings.findIndex(b => b.id === id);
+      if (index !== -1) {
+        Swal.fire({
+          title: 'Sahkan Tindakan',
+          text: "Adakah anda pasti mahu " + (newStatus === 'Approved' ? 'meluluskan' : 'menolak') + " tempahan ini?",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: newStatus === 'Approved' ? '#13deb9' : '#fa896b',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Ya, teruskan',
+          cancelButtonText: 'Batal'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            const booking = bookings[index];
+
+            // Handle stock reduction for equipment
+            if (newStatus === 'Approved' && booking.type === 'Alatan Sukan') {
+              let equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+              const eqIndex = equipment.findIndex(e => e.name === booking.item);
+              if (eqIndex !== -1) {
+                const bookedQty = parseInt(booking.quantity || 1);
+                if (parseInt(equipment[eqIndex].quantity) >= bookedQty) {
+                  equipment[eqIndex].quantity = parseInt(equipment[eqIndex].quantity) - bookedQty;
+                  localStorage.setItem('esport_equipment', JSON.stringify(equipment));
+                } else {
+                  Swal.fire('Ralat', 'Stok alatan ini tidak mencukupi!', 'error');
+                  return;
+                }
+              }
+            }
+
+            booking.status = newStatus;
+            booking.read = false; // Notify student
+            localStorage.setItem('esport_bookings', JSON.stringify(bookings));
+            Swal.fire(
+              'Berjaya!',
+              'Status tempahan telah dikemaskini.',
+              'success'
+            );
+            loadBookings();
+          }
+        });
+      }
+    }
+
+    function returnItem(id) {
+      let bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const index = bookings.findIndex(b => b.id === id);
+      if (index !== -1) {
+        Swal.fire({
+          title: 'Pulangkan Alatan?',
+          text: "Sahkan bahawa alatan telah dipulangkan dalam keadaan baik.",
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#00b5ff',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Ya, Pulangkan',
+          cancelButtonText: 'Batal'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            const booking = bookings[index];
+            const bookedQty = parseInt(booking.quantity || 1);
+
+            // Handle stock increase
+            let equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+            const eqIndex = equipment.findIndex(e => e.name === booking.item);
+            if (eqIndex !== -1) {
+              equipment[eqIndex].quantity = parseInt(equipment[eqIndex].quantity) + bookedQty;
+              localStorage.setItem('esport_equipment', JSON.stringify(equipment));
+            }
+
+            booking.status = 'Returned';
+            booking.read = false; // Notify student
+            localStorage.setItem('esport_bookings', JSON.stringify(bookings));
+
+            Swal.fire('Selesai', 'Alatan telah dipulangkan dan stok telah dikemaskini.', 'success');
+            loadBookings();
+          }
+        });
+      }
+    }
+
+    function generateReport() {
+      loadBookings();
+      const start = $('#filter_start').val();
+      const end = $('#filter_end').val();
+      let msg = 'Laporan bagi semua tempahan telah dijana.';
+      if (start && end) msg = `Laporan dari ${start} hingga ${end} telah dijana.`;
+      else if (start) msg = `Laporan dari ${start} telah dijana.`;
+      else if (end) msg = `Laporan hingga ${end} telah dijana.`;
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Laporan Dijana',
+        text: msg,
+        timer: 2000,
+        showConfirmButton: false
+      });
+    }
+
+    function printReport() {
+      const start = $('#filter_start').val() || 'Semua';
+      const end = $('#filter_end').val() || 'Semua';
+
+      const printContents = document.getElementById('admin_bookings_table').outerHTML;
+      const originalContents = document.body.innerHTML;
+
+      const reportHeader = `
+        <div style="text-align: center; margin-bottom: 30px; font-family: 'Outfit', sans-serif;">
+            <h2>LAPORAN TEMPAHAN E-SPORT UMT</h2>
+            <p>Tarikh Laporan: ${new Date().toLocaleDateString('ms-MY')}</p>
+            <p>Julat Tarikh: ${start} - ${end}</p>
+            <hr>
+        </div>
+      `;
+
+      document.body.innerHTML = reportHeader + printContents;
+      window.print();
+      document.body.innerHTML = originalContents;
+      location.reload(); // Reload to restore event listeners
+    }
+
+    function resetFilter() {
+      $('#filter_start').val('');
+      $('#filter_end').val('');
+      loadBookings();
+    }
+
+    let currentFilter = 'All';
+
+    $('.filter-btn').on('click', function () {
+      $('.filter-btn').removeClass('active btn-primary').addClass('btn-light');
+      $(this).addClass('active btn-primary').removeClass('btn-light');
+      currentFilter = $(this).data('filter');
+      loadBookings();
+    });
+
+    $('#quick_search').on('input', loadBookings);
+
+    function loadBookings() {
+      let bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const tbody = $('#admin_bookings_table tbody');
+      tbody.empty();
+
+      const searchVal = $('#table_search').val()?.toLowerCase() || '';
+      const yearVal = $('#filter_year').val();
+      const monthVal = $('#filter_month').val();
+      const hourVal = $('#filter_hour').val();
+      const statusVal = $('#filter_status').val();
+
+      // Update Quick Stats (using all bookings)
+      $('#count_pending').text(bookings.filter(b => b.status === 'Pending').length);
+      $('#count_approved').text(bookings.filter(b => b.status === 'Approved').length);
+      $('#count_returned').text(bookings.filter(b => b.status === 'Returned').length);
+
+      // Filter Logic
+      const filtered = bookings.filter(b => {
+        const date = new Date(b.start_time);
+        const bYear = date.getFullYear().toString();
+        const bMonth = date.getMonth().toString();
+        const bHour = date.getHours().toString().padStart(2, '0');
+
+        const matchesSearch = !searchVal ||
+          b.id.toLowerCase().includes(searchVal) ||
+          (b.user_name && b.user_name.toLowerCase().includes(searchVal)) ||
+          (b.user_matrik && b.user_matrik.toLowerCase().includes(searchVal)) ||
+          b.item.toLowerCase().includes(searchVal) ||
+          (b.purpose && b.purpose.toLowerCase().includes(searchVal));
+
+        const matchesYear = yearVal === 'all' || bYear === yearVal;
+        const matchesMonth = monthVal === 'all' || bMonth === monthVal;
+        const matchesHour = hourVal === 'all' || bHour === hourVal;
+        const matchesStatus = statusVal === 'All' || b.status === statusVal;
+
+        return matchesSearch && matchesYear && matchesMonth && matchesHour && matchesStatus;
+      });
+
+      if (filtered.length === 0) {
+        $('#admin_bookings_table').hide();
+        $('#no_data_message').removeClass('d-none');
+        $('#pagination_admin_bookings').empty();
+      } else {
+        $('#admin_bookings_table').show();
+        $('#no_data_message').addClass('d-none');
+
+        // Sort by newest first
+        filtered.sort((a, b) => new Date(b.date_created || 0) - new Date(a.date_created || 0));
+
+        filtered.forEach(b => {
+          let statusBadge = '';
+          let actionButtons = '';
+
+          if (b.status === 'Pending') {
+            statusBadge = '<span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-2">Menunggu Kelulusan</span>';
+            actionButtons = `
+                        <button class="btn btn-outline-primary btn-sm me-1" onclick="viewBooking('${b.id}')"><i class="ti ti-eye"></i> Lihat</button>
+                        <button class="btn btn-success btn-sm me-1" onclick="updateStatus('${b.id}', 'Approved')"><i class="ti ti-check"></i> Lulus</button>
+                        <button class="btn btn-danger btn-sm" onclick="updateStatus('${b.id}', 'Rejected')"><i class="ti ti-x"></i> Tolak</button>
+                    `;
+          } else if (b.status === 'Approved') {
+            statusBadge = '<span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">Diluluskan</span>';
+            if (b.type === 'Alatan Sukan') {
+              actionButtons = `<button class="btn btn-outline-primary btn-sm me-1" onclick="viewBooking('${b.id}')"><i class="ti ti-eye"></i> Lihat</button><button class="btn btn-info btn-sm" onclick="returnItem('${b.id}')"><i class="ti ti-refresh"></i> Pulangkan</button>`;
+            } else {
+              const now = new Date();
+              const start = new Date(b.start_time);
+              const end = new Date(b.end_time);
+              let facStatusBadge = '';
+              if (now < start) {
+                facStatusBadge = '<span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 fs-2">Akan Datang</span>';
+              } else if (now >= start && now <= end) {
+                facStatusBadge = '<span class="badge bg-warning-subtle text-warning rounded-pill px-2 py-1 fs-2">Sedang Berlangsung</span>';
+              } else {
+                facStatusBadge = '<span class="badge bg-light text-muted rounded-pill px-2 py-1 fs-2">Telah Selesai</span>';
+              }
+              actionButtons = `<button class="btn btn-outline-primary btn-sm me-1" onclick="viewBooking('${b.id}')"><i class="ti ti-eye"></i> Lihat</button> ${facStatusBadge}`;
+            }
+          } else if (b.status === 'Returned') {
+            statusBadge = '<span class="badge bg-info-subtle text-info rounded-pill px-3 py-2">Telah Dipulangkan</span>';
+            actionButtons = `<button class="btn btn-outline-primary btn-sm" onclick="viewBooking('${b.id}')"><i class="ti ti-eye"></i> Lihat</button>`;
+          } else if (b.status === 'Rejected') {
+            statusBadge = '<span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">Ditolak</span>';
+            actionButtons = `<button class="btn btn-outline-primary btn-sm" onclick="viewBooking('${b.id}')"><i class="ti ti-eye"></i> Lihat</button>`;
+          }
+
+          tbody.append(`
+                    <tr>
+                        <td class="ps-4">
+                            <span class="fw-bold text-primary">${b.id}</span><br>
+                            <small class="text-muted">${new Date(b.date_created).toLocaleDateString('ms-MY')}</small>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">${b.item}</div>
+                            <div class="small text-muted">${b.type}</div>
+                            ${b.type === 'Alatan Sukan' ? `<span class="badge bg-light text-dark border mt-1">${b.quantity || 1} Unit</span>` : ''}
+                            ${b.type === 'Fasiliti / Tempat Sukan' && b.participants ? `<span class="badge bg-light text-primary border mt-1"><i class="ti ti-users me-1"></i>${b.participants} Orang</span>` : ''}
+                        </td>
+                        <td>
+                            <div class="small"><i class="ti ti-arrow-right text-success me-1"></i> ${new Date(b.start_time).toLocaleString('ms-MY')}</div>
+                            <div class="small"><i class="ti ti-flag text-danger me-1"></i> ${new Date(b.end_time).toLocaleString('ms-MY')}</div>
+                        </td>
+                        <td style="max-width: 200px; white-space: normal;" class="small text-muted">
+                            ${b.purpose}
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td class="text-end pe-4">${actionButtons}</td>
+                    </tr>
+                `);
+        });
+
+        // Setup pagination after table is loaded
+        setupPagination('admin_bookings_table', 'pagination_admin_bookings', 8);
+      }
+    }
+
+    // ====== PAGINATION FUNCTION ======
+    function setupPagination(tableId, wrapperId, pageSize) {
+      pageSize = pageSize || 8;
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const wrapper = document.getElementById(wrapperId);
+      if (!wrapper) return;
+
+      const allRows = Array.from(table.querySelectorAll('tbody tr'));
+      const total = allRows.length;
+      if (total === 0) { wrapper.innerHTML = ''; return; }
+      const totalPages = Math.ceil(total / pageSize);
+      let current = 1;
+
+      function render(page) {
+        current = page;
+        allRows.forEach((r, i) => {
+          r.style.display = (i >= (page - 1) * pageSize && i < page * pageSize) ? '' : 'none';
+        });
+
+        const start = (page - 1) * pageSize + 1;
+        const end = Math.min(page * pageSize, total);
+
+        let html = `<div class="page-info-text">Menunjukkan ${start}–${end} daripada ${total} rekod</div>`;
+        if (totalPages > 1) {
+          html += '<ul class="pagination mb-0">';
+          html += `<li class="page-item ${page === 1 ? 'disabled' : ''}"><a class="page-link" href="#" data-p="${page - 1}">&lsaquo;</a></li>`;
+          for (let p = 1; p <= totalPages; p++) {
+            if (totalPages > 7 && p !== 1 && p !== totalPages && Math.abs(p - page) > 2) {
+              if (p === 2 || p === totalPages - 1) html += '<li class="page-item disabled"><span class="page-link">…</span></li>';
+              continue;
+            }
+            html += `<li class="page-item ${p === page ? 'active' : ''}"><a class="page-link" href="#" data-p="${p}">${p}</a></li>`;
+          }
+          html += `<li class="page-item ${page === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" data-p="${page + 1}">&rsaquo;</a></li>`;
+          html += '</ul>';
+        }
+        wrapper.innerHTML = html;
+
+        wrapper.querySelectorAll('a.page-link[data-p]').forEach(a => {
+          a.addEventListener('click', e => {
+            e.preventDefault();
+            const p = parseInt(a.getAttribute('data-p'));
+            if (p >= 1 && p <= totalPages) render(p);
+          });
+        });
+      }
+      render(1);
+    }
+
+    // View booking details
+    window.viewBooking = function (bookingId) {
+      const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const b = bookings.find(x => x.id === bookingId);
+      if (!b) return;
+
+      // Try to get user info saved with booking, else fallback
+      const user = JSON.parse(localStorage.getItem('esport_user')) || {};
+      const userName = b.user_name || user.name || 'Pelajar UMT';
+      const userMatrik = b.user_matrik || user.matrik || user.matrix || '-';
+      const userEmail = b.user_email || user.email || '-';
+      const userPhone = b.user_phone || user.phone || '-';
+      const userAvatar = b.user_avatar || user.avatar ||
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=763ebd&color=fff`;
+
+      // Status badge
+      const statusMap = {
+        Pending: '<span class="badge bg-warning rounded-pill px-3 py-2">Menunggu Kelulusan</span>',
+        Approved: '<span class="badge bg-success rounded-pill px-3 py-2">Diluluskan</span>',
+        Rejected: '<span class="badge bg-danger  rounded-pill px-3 py-2">Ditolak</span>',
+        Returned: '<span class="badge bg-info    rounded-pill px-3 py-2">Dipulangkan</span>',
+      };
+
+      $('#detail_booking_id').text(b.id);
+      $('#detail_status_badge').html(statusMap[b.status] || b.status);
+      $('#detail_user_avatar').attr('src', userAvatar);
+      $('#detail_user_name').text(userName);
+      $('#detail_user_matrik').text(userMatrik);
+      $('#detail_user_email').text(userEmail);
+      $('#detail_user_phone').text(userPhone);
+      $('#detail_item').text(b.item);
+      $('#detail_type').text(b.type);
+      $('#detail_purpose').text(b.purpose || '-');
+      $('#detail_start').text(new Date(b.start_time).toLocaleString('ms-MY'));
+      $('#detail_end').text(new Date(b.end_time).toLocaleString('ms-MY'));
+
+      if (b.type === 'Alatan Sukan') {
+        $('#detail_qty_row').show();
+        $('#detail_qty_row .detail-label').text('Kuantiti');
+        $('#detail_qty').text((b.quantity || 1) + ' Unit');
+      } else {
+        $('#detail_qty_row').show();
+        $('#detail_qty_row .detail-label').text('Bil. Peserta');
+        $('#detail_qty').text((b.participants || 0) + ' Orang');
+      }
+
+      new bootstrap.Modal(document.getElementById('bookingDetailModal')).show();
+    };
+
+    $(document).ready(function () {
+      const defaultAdmin = {
+        name: 'Admin E-Sport',
+        email: 'admin@umt.edu.my',
+        staff_id: 'STAFF-123',
+        phone: '012-9999999',
+        avatar: 'https://ui-avatars.com/api/?name=Admin+ESport&background=763ebd&color=fff'
+      };
+
+      function loadAdminData() {
+        const admin = JSON.parse(localStorage.getItem('esport_admin')) || defaultAdmin;
+        $('.admin-name-text').text(admin.name);
+        $('.admin-email-text').text(admin.email);
+        $('.admin-avatar-img').attr('src', admin.avatar);
+      }
+
+      // Theme Management
+      function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+      }
+
+      function updateThemeIcon(theme) {
+        const icon = $('#theme-icon');
+        if (theme === 'dark') {
+          icon.removeClass('ti-moon').addClass('ti-sun');
+        } else {
+          icon.removeClass('ti-sun').addClass('ti-moon');
+        }
+      }
+
+      $('#theme-toggle').on('click', function () {
+        const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+        document.documentElement.setAttribute('data-bs-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+      });
+
+      initTheme();
+      loadAdminData();
+      loadBookings();
+
+      // Logout Function
+      window.logout = function () {
+        Swal.fire({
+          title: 'Log Keluar?',
+          text: "Adakah anda pasti mahu keluar dari sistem admin?",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#763ebd',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Ya, Keluar',
+          cancelButtonText: 'Batal'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = 'index.html';
+          }
+        });
+      };
+
+      function checkNotifications() {
+        const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+        const pending = bookings.filter(b => b.status === 'Pending' && !b.read);
+
+        const count = pending.length;
+        if (count > 0) {
+          $('#notification_dot').text(count).css('display', 'inline-flex');
+          $('#notification_count').text(count + ' Baru');
+          $('.sidebar-admin-notif-count').text(count).removeClass('d-none');
+
+          const list = $('#notification_list');
+          list.empty();
+
+          pending.forEach(b => {
+            list.append(`
+              <a href="admin_bookings.html" class="py-3 px-7 d-flex align-items-center dropdown-item border-bottom gap-3">
+                <span class="d-flex align-items-center justify-content-center bg-light rounded-circle p-2" style="min-width: 40px; height: 40px;">
+                  <i class="ti ti-alert-circle text-warning fs-6"></i>
+                </span>
+                <div class="d-inline-block v-middle">
+                  <h6 class="mb-0 fs-3 fw-semibold lh-base">Tempahan Baharu</h6>
+                  <span class="fs-2 d-block text-body-secondary text-truncate" style="max-width: 180px;">${b.item} - ${b.id}</span>
+                </div>
+              </a>
+            `);
+          });
+        } else {
+          $('#notification_dot').hide();
+          $('#notification_count').text('0 Baru');
+          $('.sidebar-admin-notif-count').addClass('d-none');
+          $('#notification_list').html('<div class="py-6 px-7 text-center text-muted">Tiada permohonan baharu</div>');
+        }
+
+        // User Side Logic for sidebar badge
+        const userUnread = bookings.filter(b => b.status !== 'Pending' && !b.read);
+        if (userUnread.length > 0) {
+          $('.sidebar-notif-count').text(userUnread.length).removeClass('d-none');
+        } else {
+          $('.sidebar-notif-count').addClass('d-none');
+        }
+      }
+
+      window.clearAdminNotifications = function () {
+        let bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+        bookings.forEach(b => {
+          if (b.status === 'Pending') b.read = true;
+        });
+        localStorage.setItem('esport_bookings', JSON.stringify(bookings));
+        checkNotifications();
+      }
+
+      checkNotifications();
+      setInterval(checkNotifications, 10000);
+
+      // Search & Filter Events
+      $('#table_search, #filter_year, #filter_month, #filter_hour, #filter_status').on('change keyup', function () {
+        loadBookings();
+      });
+
+      window.resetFilters = function () {
+        $('#table_search').val('');
+        $('#filter_year').val('all');
+        $('#filter_month').val('all');
+        $('#filter_hour').val('all');
+        $('#filter_status').val('all');
+        loadBookings();
+      };
+
+      // Sidebar Toggle
+      $('.sidebartoggler').on('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var mainWrapper = $('#main-wrapper');
+        if ($(window).width() < 1199) {
+          mainWrapper.toggleClass('show-sidebar');
+        } else {
+          var currentType = mainWrapper.attr('data-sidebartype') || $('body').attr('data-sidebartype');
+          var newType = (currentType === 'full') ? 'mini-sidebar' : 'full';
+          $('body').attr('data-sidebartype', newType);
+          mainWrapper.attr('data-sidebartype', newType);
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

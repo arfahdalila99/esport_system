@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="ms" dir="ltr" data-bs-theme="light" data-color-theme="Purple_Theme" data-layout="vertical">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" type="image/png" href="/siscontoh/assets/monster/images/logos/favicon.png" />
+  <link rel="stylesheet" href="/siscontoh/assets/monster/css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <title>E-SPORT: Borang Tempahan</title>
+  <!-- SweetAlert2 for beautiful alerts -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- FullCalendar for Availability -->
+  <link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+  <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
+
+  <style>
+    /* Global Typography & Background */
+    body {
+      font-family: 'Outfit', sans-serif !important;
+      background: #f8fafc; /* Lighter background */
+      background-attachment: fixed;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .card-title,
+    .fw-semibold {
+      font-family: 'Outfit', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+
+    /* Glassmorphism Cards */
+    .stat-card {
+      background: rgba(255, 255, 255, 0.85) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.6) !important;
+      border-radius: 1.25rem !important;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04) !important;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+    }
+
+    /* Sidebar & Layout Transitions */
+    #main-wrapper .body-wrapper {
+      transition: margin-left 0.2s ease-in-out;
+    }
+
+    @media (min-width: 768px) {
+      #main-wrapper .left-sidebar {
+        left: 0 !important;
+      }
+
+      body[data-sidebartype="full"] #main-wrapper .body-wrapper {
+        margin-left: 260px;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .body-wrapper {
+        margin-left: 60px;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar {
+        width: 60px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar .brand-logo {
+        padding: 0 12px;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar .hide-menu {
+        display: none;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar:hover {
+        width: 260px;
+        z-index: 50;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar:hover .hide-menu {
+        display: inline-block;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar:hover .brand-logo {
+        padding: 0 24px;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      #main-wrapper .body-wrapper {
+        margin-left: 0 !important;
+      }
+    }
+
+    /* App Header Enhancements */
+    .app-header .navbar {
+      min-height: 40px;
+      padding-top: 0;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .app-header {
+      background: transparent !important;
+      box-shadow: none !important;
+      position: relative !important;
+    }
+
+    .body-wrapper {
+      padding-top: 0 !important;
+    }
+
+    .app-header .nav-icon-hover {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .app-header .nav-icon-hover:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    /* Custom Form Styles */
+    .form-control,
+    .form-select {
+      border-radius: 0.75rem;
+      border: 1px solid rgba(118, 62, 189, 0.15);
+      padding: 0.8rem 1rem;
+      background: rgba(255, 255, 255, 0.9);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      border-color: #763ebd;
+      box-shadow: 0 0 0 4px rgba(118, 62, 189, 0.1);
+      background: #ffffff;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #2a3547;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    /* Summary Box */
+    .summary-box {
+      background: linear-gradient(135deg, #763ebd 0%, #9d69de 100%);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      color: white;
+      box-shadow: 0 15px 35px rgba(118, 62, 189, 0.2);
+      z-index: 1010 !important;
+    }
+
+    .app-header {
+      z-index: 1100 !important;
+      position: relative;
+    }
+
+    .summary-box hr {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Beautiful Buttons */
+    .btn-submit {
+      background: linear-gradient(135deg, #13deb9 0%, #0abf99 100%) !important;
+      color: white !important;
+      border: none !important;
+      font-weight: 700;
+      font-size: 1.05rem;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      box-shadow: 0 8px 25px rgba(19, 222, 185, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .booking-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Dark Mode Overrides */
+    [data-bs-theme="dark"] body {
+      background: linear-gradient(135deg, #0b0f19 0%, #151b28 100%) !important;
+      color: #e2e8f0;
+    }
+
+    [data-bs-theme="dark"] .stat-card,
+    [data-bs-theme="dark"] .left-sidebar,
+    [data-bs-theme="dark"] .card,
+    [data-bs-theme="dark"] .booking-card {
+      background: rgba(30, 41, 59, 0.7) !important;
+      border-color: rgba(255, 255, 255, 0.05) !important;
+      color: white !important;
+    }
+
+    [data-bs-theme="dark"] .text-dark {
+      color: #f8fafc !important;
+    }
+
+    [data-bs-theme="dark"] .table {
+      color: #cbd5e1 !important;
+    }
+
+    [data-bs-theme="dark"] .btn-light {
+      background-color: #334155 !important;
+      border-color: #475569 !important;
+      color: white !important;
+    }
+
+    [data-bs-theme="dark"] .form-control,
+    [data-bs-theme="dark"] .form-select {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: white !important;
+    }
+
+    [data-bs-theme="dark"] .dropdown-menu {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+
+    /* ====== RED NOTIFICATION BADGE ====== */
+    .notif-badge {
+      position: absolute;
+      top: 2px; right: 2px;
+      font-size: 0.62rem;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      line-height: 1;
+      border: 2px solid #fff;
+      background: #ef4444;
+      color: white;
+    }
+
+    /* ====== VIEW BOOKING MODAL ====== */
+    .booking-detail-modal .modal-content {
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+
+    .booking-detail-header {
+      background: linear-gradient(135deg, #763ebd 0%, #a855f7 100%);
+      padding: 1.5rem 1.75rem;
+      color: white;
+    }
+
+    .detail-section {
+      background: rgba(118, 62, 189, 0.04);
+      border: 1px solid rgba(118, 62, 189, 0.1);
+      border-radius: 0.875rem;
+      padding: 1.25rem;
+    }
+
+    .detail-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 0.2rem;
+    }
+
+    .detail-value {
+      font-weight: 600;
+      color: #1e293b;
+      font-size: 0.92rem;
+    }
+
+    [data-bs-theme="dark"] .detail-section {
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    [data-bs-theme="dark"] .detail-value {
+      color: #e2e8f0;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(19, 222, 185, 0.4);
+    }
+
+    /* ====== TABBED INTERFACE ====== */
+    .booking-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+    .booking-tab {
+      flex: 1;
+      padding: 18px 15px;
+      text-align: center;
+      background: white;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 1px solid rgba(118, 62, 189, 0.1);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: #64748b;
+    }
+    .booking-tab i { font-size: 1.8rem; }
+    .booking-tab span { font-size: 0.9rem; letter-spacing: 0.02em; }
+    .booking-tab.active {
+      background: #763ebd;
+      color: white;
+      border-color: #763ebd;
+      box-shadow: 0 10px 25px rgba(118, 62, 189, 0.25);
+      transform: translateY(-2px);
+    }
+    .booking-tab:hover:not(.active) {
+      background: rgba(118, 62, 189, 0.05);
+      border-color: rgba(118, 62, 189, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-cancel {
+      background: #ffffff !important;
+      color: #64748b !important;
+      border: 1px solid #e2e8f0 !important;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-cancel:hover {
+      background: #f8fafc !important;
+      color: #475569 !important;
+    }
+
+    /* Page Header */
+    .page-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1a202c 0%, #4a5568 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Sidebar Tweaks */
+    .left-sidebar {
+      background: rgba(255, 255, 255, 0.9) !important;
+      backdrop-filter: blur(10px);
+      border-right: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .sidebar-link.active {
+      background: linear-gradient(135deg, rgba(118, 62, 189, 0.1) 0%, rgba(118, 62, 189, 0.05) 100%) !important;
+      color: #763ebd !important;
+      border-radius: 0.75rem;
+    }
+
+    /* Decorative Elements */
+    .blob {
+      position: absolute;
+      filter: blur(70px);
+      z-index: -1;
+      opacity: 0.4;
+    }
+
+    .blob-1 {
+      top: 10%;
+      left: 10%;
+      width: 400px;
+      height: 400px;
+      background: #d8b4fe;
+      border-radius: 50%;
+    }
+
+    .blob-2 {
+      bottom: 10%;
+      right: 5%;
+      width: 500px;
+      background: #cbf0f8;
+      border-radius: 50%;
+    }
+
+    /* ====== REMOVE WHITE HEADER GAP ====== */
+    .app-header {
+      background: transparent !important;
+      box-shadow: none !important;
+      position: relative !important;
+    }
+
+    .body-wrapper {
+      padding-top: 0 !important;
+    }
+  </style>
+</head>
+
+<body data-sidebartype="full">
+  <!-- Decorative Blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="preloader">
+    <img src="/siscontoh/assets/monster/images/logos/favicon.png" alt="loader" class="lds-ripple img-fluid" />
+  </div>
+
+  <div id="main-wrapper" data-layout="vertical" data-sidebartype="full">
+    <!-- Sidebar -->
+    <aside class="left-sidebar with-vertical">
+      <div>
+        <div class="brand-logo d-flex align-items-center justify-content-between px-4" style="height: 70px;">
+          <a href="dashboard.html" class="text-nowrap logo-img d-flex align-items-center gap-2 text-decoration-none">
+            <div class="bg-primary text-white d-flex align-items-center justify-content-center"
+              style="width: 40px; height: 40px; border-radius: 10px;">
+              <i class="ti ti-trophy" style="font-size: 1.5rem;"></i>
+            </div>
+            <b class="fs-5 text-dark">E-SPORT <span class="text-primary">UMT</span></b>
+          </a>
+          <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
+            <i class="ti ti-x fs-8"></i>
+          </div>
+        </div>
+        <nav class="sidebar-nav scroll-sidebar mt-4" data-simplebar>
+          <ul id="sidebarnav">
+            <li class="nav-small-cap">
+              <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+              <span class="hide-menu">Menu Pengguna</span>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="dashboard.html" aria-expanded="false">
+                <i class="ti ti-layout-dashboard"></i>
+                <span class="hide-menu">Laman Utama</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link active mb-2" href="booking.html" aria-expanded="false">
+                <i class="ti ti-file-plus"></i>
+                <span class="hide-menu">Buat Tempahan</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="my_bookings.html" aria-expanded="false">
+                <i class="ti ti-clipboard-list"></i>
+                <span class="hide-menu">Tempahan Saya</span>
+              </a>
+            </li>
+            <!-- Admin Menu Section (Hidden for Students) -->
+            <div class="admin-menu-section d-none">
+              <li class="nav-small-cap mt-4">
+                <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+                <span class="hide-menu">Menu Admin</span>
+              </li>
+              <li class="sidebar-item">
+                <a class="sidebar-link mb-2" href="admin_dashboard.html" aria-expanded="false">
+                  <i class="ti ti-chart-pie"></i>
+                  <span class="hide-menu">Dashboard Analitik</span>
+                </a>
+              </li>
+              <li class="sidebar-item">
+                <a class="sidebar-link mb-2" href="admin_bookings.html" aria-expanded="false">
+                  <i class="ti ti-shield-check"></i>
+                  <span class="hide-menu">Pengurusan Tempahan</span>
+                </a>
+              </li>
+              <li class="sidebar-item">
+                <a class="sidebar-link mb-2" href="admin_equipment.html" aria-expanded="false">
+                  <i class="ti ti-package"></i>
+                  <span class="hide-menu">Pengurusan Alatan</span>
+                </a>
+              </li>
+              <li class="sidebar-item">
+                <a class="sidebar-link mb-2" href="admin_users.html" aria-expanded="false">
+                  <i class="ti ti-users"></i>
+                  <span class="hide-menu">Pengurusan Admin</span>
+                </a>
+              </li>
+              <li class="sidebar-item">
+                <a class="sidebar-link mb-2" href="admin_report.html" aria-expanded="false">
+                  <i class="ti ti-file-analytics"></i>
+                  <span class="hide-menu">Laporan Tempahan</span>
+                </a>
+              </li>
+            </div>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="body-wrapper">
+      <header class="app-header bg-transparent border-0 pt-0 shadow-none">
+        <nav class="navbar navbar-expand-lg navbar-light py-0 px-4">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link sidebartoggler nav-icon-hover ms-n3 text-dark" id="headerCollapse"
+                href="javascript:void(0)">
+                <i class="ti ti-menu-2" style="font-size: 1.5rem;"></i>
+              </a>
+            </li>
+            <li class="nav-item d-none d-lg-block">
+              <a class="nav-link nav-icon-hover text-dark" href="javascript:void(0)" data-bs-toggle="modal"
+                data-bs-target="#searchModal">
+                <i class="ti ti-search" style="font-size: 1.25rem;"></i>
+              </a>
+            </li>
+          </ul>
+          <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
+            <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end">
+              <!-- Theme Toggle -->
+              <li class="nav-item">
+                <a class="nav-link nav-icon-hover text-dark" href="javascript:void(0)" id="theme-toggle">
+                  <i class="ti ti-moon fs-7" id="theme-icon"></i>
+                </a>
+              </li>
+              <!-- Notification -->
+              <li class="nav-item dropdown">
+                <a class="nav-link nav-icon-hover text-dark" href="javascript:void(0)" id="drop2"
+                  data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="ti ti-bell" style="font-size: 1.25rem;"></i>
+                  <span class="notif-badge" id="notification_dot">0</span>
+                </a>
+                <div class="dropdown-menu content-dd dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2"
+                  style="min-width: 300px;">
+                  <div class="d-flex align-items-center justify-content-between py-3 px-7">
+                    <h5 class="mb-0 fs-5 fw-semibold">Notifikasi</h5>
+                    <span class="badge bg-primary rounded-4 px-3 py-1 lh-sm" id="notification_count">0 Baru</span>
+                  </div>
+                  <div class="message-body" id="notification_list" style="max-height: 350px; overflow-y: auto !important;">
+                    <div class="py-6 px-7 text-center text-muted">Tiada notifikasi baru</div>
+                  </div>
+                  <div class="py-4 px-7 mb-1">
+                    <button class="btn btn-outline-danger w-100" onclick="clearNotifications()">Padam Semua Notifikasi</button>
+                  </div>
+                </div>
+              </li>
+              <!-- Profile -->
+              <li class="nav-item dropdown">
+                <a class="nav-link pe-0" href="javascript:void(0)" id="drop1" data-bs-toggle="dropdown"
+                  aria-expanded="false">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="d-none d-md-block text-dark fw-medium fs-3 user-name-text">Pelajar UMT</span>
+                    <img src="" class="rounded-circle user-avatar-img" width="35" height="35" alt="user">
+                  </div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop1"
+                  style="min-width: 240px;">
+                  <div class="profile-dropdown position-relative" data-simplebar>
+                    <div class="py-3 px-7 pb-0">
+                      <h5 class="mb-0 fs-5 fw-semibold">Profil Pengguna</h5>
+                    </div>
+                    <div class="d-flex align-items-center py-9 mx-7 border-bottom">
+                      <img src="" class="rounded-circle user-avatar-img" width="45" height="45" alt="user">
+                      <div class="ms-3">
+                        <h5 class="mb-1 fs-3 user-name-text">Pelajar UMT</h5>
+                        <span class="mb-1 d-block text-muted small">Pelajar / Pengguna</span>
+                        <p class="mb-0 d-flex align-items-center gap-2 small">
+                          <i class="ti ti-mail fs-4"></i> <span class="user-email-text">pelajar@umt.edu.my</span>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="message-body">
+                      <a href="profile.html" class="py-8 px-7 d-flex align-items-center dropdown-item">
+                        <span class="d-flex align-items-center justify-content-center bg-light rounded-1 p-6">
+                          <i class="ti ti-user-circle text-primary fs-7"></i>
+                        </span>
+                        <div class="w-75 d-inline-block v-middle ps-3">
+                          <h6 class="mb-1 fs-3 fw-semibold lh-base">Profil Saya</h6>
+                          <span class="fs-2 d-block text-body-secondary">Tetapan Akaun</span>
+                        </div>
+                      </a>
+                      <a href="my_bookings.html" class="py-8 px-7 d-flex align-items-center dropdown-item">
+                        <span class="d-flex align-items-center justify-content-center bg-light rounded-1 p-6">
+                          <i class="ti ti-checklist text-primary fs-7"></i>
+                        </span>
+                        <div class="w-75 d-inline-block v-middle ps-3">
+                          <h6 class="mb-1 fs-3 fw-semibold lh-base">Tempahan Saya</h6>
+                          <span class="fs-2 d-block text-body-secondary">Status & Sejarah</span>
+                        </div>
+                      </a>
+                    </div>
+                    <div class="d-grid py-4 px-7 pt-8">
+                      <button class="btn btn-outline-primary" onclick="logout()">Log Keluar</button>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </header>
+
+      <div class="container-fluid pt-0 pb-4 px-4">
+
+        <!-- Header Section -->
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+          <div>
+            <h4 class="page-title mb-2">Borang Tempahan Baru</h4>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0 bg-transparent p-0">
+                <li class="breadcrumb-item"><a href="dashboard.html" class="text-muted text-decoration-none"><i
+                      class="ti ti-home me-1"></i>E-SPORT</a></li>
+                <li class="breadcrumb-item active text-primary fw-medium" aria-current="page">Borang Tempahan</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Form Section -->
+          <div class="col-lg-8">
+            <div class="card stat-card border-0">
+              <div class="card-body p-4 p-md-5">
+                <div class="booking-tabs">
+                  <div class="booking-tab active" data-type="Fasiliti / Tempat Sukan" onclick="setBookingType('Fasiliti / Tempat Sukan')">
+                    <i class="ti ti-building-bridge"></i>
+                    <span class="fw-bold">Tempat Sukan</span>
+                  </div>
+                  <div class="booking-tab" data-type="Alatan Sukan" onclick="setBookingType('Alatan Sukan')">
+                    <i class="ti ti-package"></i>
+                    <span class="fw-bold">Alatan Sukan</span>
+                  </div>
+                </div>
+
+                <form id="booking_form">
+                  <input type="hidden" id="booking_type" value="Fasiliti / Tempat Sukan">
+                  <div class="row g-4">
+                    <!-- Pilihan Item -->
+                    <div class="col-md-12">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label mb-0">Pilihan Tempat / Alatan <span
+                            class="text-danger">*</span></label>
+                        <a href="javascript:void(0)" class="text-primary small fw-bold" onclick="showCalendar()">
+                          <i class="ti ti-calendar-search"></i> Semak Jadual
+                        </a>
+                      </div>
+                      <select class="form-select" id="booking_item" onchange="updateSummary()">
+                        <option value="">Sila Pilih...</option>
+                        <!-- Dynamic items here -->
+                      </select>
+                    </div>
+
+                    <!-- Kuantiti (Only for equipment) -->
+                    <div class="col-md-12 d-none" id="qty_container">
+                      <label class="form-label">Kuantiti <span class="text-danger">*</span></label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i
+                            class="ti ti-hash"></i></span>
+                        <input type="number" class="form-control border-start-0 ps-0" id="booking_qty" value="1" min="1"
+                          onchange="updateSummary()">
+                        <span class="input-group-text bg-light text-muted" id="max_qty_label">Unit Tersedia: 0</span>
+                      </div>
+                    </div>
+
+                    <!-- Bilangan Peserta (Only for venues) -->
+                    <div class="col-md-12" id="participants_container">
+                      <label class="form-label">Bilangan Peserta / Orang <span class="text-danger">*</span></label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i
+                            class="ti ti-users"></i></span>
+                        <input type="number" class="form-control border-start-0 ps-0" id="booking_participants" value="1" min="1"
+                          onchange="updateSummary()" placeholder="Contoh: 10">
+                        <span class="input-group-text bg-light text-muted" id="capacity_label">Kapasiti Maks: 0</span>
+                      </div>
+                      <small class="text-muted mt-1 d-block"><i class="ti ti-info-circle me-1"></i>Sila pastikan bilangan peserta tidak melebihi kapasiti maksimum fasiliti.</small>
+                    </div>
+
+                    <!-- Tarikh Mula -->
+                    <div class="col-md-6">
+                      <label class="form-label">Tarikh & Masa Mula <span class="text-danger">*</span></label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i
+                            class="ti ti-calendar-time"></i></span>
+                        <input type="datetime-local" class="form-control border-start-0 ps-0" id="start_time" required>
+                      </div>
+                    </div>
+
+                    <!-- Tarikh Tamat -->
+                    <div class="col-md-6">
+                      <label class="form-label">Tarikh & Masa Tamat <span class="text-danger">*</span></label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i
+                            class="ti ti-calendar-time"></i></span>
+                        <input type="datetime-local" class="form-control border-start-0 ps-0" id="end_time" required>
+                      </div>
+                    </div>
+
+                    <!-- Tujuan -->
+                    <div class="col-12">
+                      <label class="form-label">Tujuan Tempahan <span class="text-danger">*</span></label>
+                      <textarea class="form-control" id="purpose" rows="4"
+                        placeholder="Sila nyatakan tujuan aktiviti/program anda secara ringkas..." required></textarea>
+                    </div>
+
+                    <!-- Syarat -->
+                    <div class="col-12 mt-2">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                        <label class="form-check-label text-muted" for="termsCheck">
+                          Saya bersetuju dengan terma dan syarat penggunaan kemudahan sukan Pusat Sukan UMT. Segala
+                          kerosakan adalah di bawah tanggungjawab saya.
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary & Action Section -->
+          <div class="col-lg-4">
+            <div class="summary-box sticky-top" style="top: 100px;">
+              <h5 class="fw-bold mb-4 d-flex align-items-center gap-2">
+                <i class="ti ti-receipt fs-5"></i> Ringkasan
+              </h5>
+
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="opacity-75">Item:</span>
+                  <span class="fw-bold text-end" id="summary_item">-</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 d-none" id="summary_qty_row">
+                  <span class="opacity-75">Kuantiti:</span>
+                  <span class="fw-bold" id="summary_qty">1 Unit</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2" id="summary_participants_row">
+                  <span class="opacity-75">Bil. Peserta:</span>
+                  <span class="fw-bold" id="summary_participants">1 Orang</span>
+                </div>
+              <div class="d-flex justify-content-between mb-3">
+                <span class="opacity-75">Kategori:</span>
+                <span class="fw-bold text-end" id="summary_type">Fasiliti / Tempat Sukan</span>
+              </div>
+              <div class="d-flex justify-content-between mb-3">
+                <span class="opacity-75">Kadar:</span>
+                <span class="fw-bold text-end">Percuma (Warga UMT)</span>
+              </div>
+              <div class="d-flex justify-content-between mb-3 d-none" id="summary_qty_row">
+                <span class="opacity-75">Kuantiti:</span>
+                <span class="fw-bold text-end" id="summary_qty">1 Unit</span>
+              </div>
+
+              <hr class="my-4">
+
+              <div class="d-flex justify-content-between mb-4 align-items-center">
+                <span class="fs-5 opacity-75">Status:</span>
+                <span class="badge bg-white text-primary fs-6 py-2 px-3 rounded-pill">Sedia Ditempah</span>
+              </div>
+
+              <div class="d-grid gap-3">
+                <button type="button" id="btn_submit_booking"
+                  class="btn btn-submit d-flex justify-content-center align-items-center gap-2">
+                  <i class="ti ti-send"></i> Hantar Permohonan
+                </button>
+                <button type="button" class="btn btn-cancel d-flex justify-content-center align-items-center gap-2"
+                  onclick="window.location.href='dashboard.html'">
+                  <i class="ti ti-x"></i> Batal
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header border-bottom-0 pt-4 px-4">
+          <h5 class="modal-title fw-bold" id="searchModalLabel">Carian Pantas</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="input-group mb-3 shadow-sm rounded-3 overflow-hidden border">
+            <span class="input-group-text bg-white border-0"><i class="ti ti-search"></i></span>
+            <input type="text" class="form-control border-0 py-3" placeholder="Cari kemudahan atau alatan..."
+              id="search_input">
+            <button class="btn btn-primary px-4" type="button" id="btn_search_submit">Cari</button>
+          </div>
+          <div class="text-muted small">Cuba cari: "Gelanggang", "Bola", "Badminton"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar Modal -->
+  <div class="modal fade" id="calendarModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header border-bottom-0 pt-4 px-4">
+          <div>
+            <h5 class="modal-title fw-bold">Jadual Tempahan Terkini</h5>
+            <p class="text-muted small mb-0">Rujuk jadual di bawah untuk melihat slot yang telah ditempah (LULUS).</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id='calendar' style="min-height: 500px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== BOOKING DETAIL MODAL ====== -->
+  <div class="modal fade booking-detail-modal" id="bookingDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="booking-detail-header d-flex align-items-center justify-content-between">
+          <div>
+            <p class="text-white opacity-75 mb-1 small">NO. RUJUKAN</p>
+            <h4 class="fw-bold mb-0" id="detail_booking_id">-</h4>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span id="detail_status_badge"></span>
+            <button class="btn btn-sm btn-light" data-bs-dismiss="modal">
+              <i class="ti ti-x"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <!-- Maklumat Pemohon -->
+            <div class="col-md-6">
+              <div class="detail-section h-100">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                  <i class="ti ti-user text-primary"></i>
+                  <span class="detail-label mb-0" style="font-size:0.75rem;">MAKLUMAT PEMOHON</span>
+                </div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <img id="detail_user_avatar" src="" width="52" height="52" class="rounded-circle border" alt="avatar">
+                  <div>
+                    <div class="fw-bold" id="detail_user_name">-</div>
+                    <div class="small text-muted">Pelajar / Pengguna</div>
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <div class="detail-label">No. Matrik</div>
+                  <div class="detail-value" id="detail_user_matrik">-</div>
+                </div>
+                <div class="mb-2">
+                  <div class="detail-label">E-mel</div>
+                  <div class="detail-value" id="detail_user_email">-</div>
+                </div>
+                <div>
+                  <div class="detail-label">No. Telefon</div>
+                  <div class="detail-value" id="detail_user_phone">-</div>
+                </div>
+              </div>
+            </div>
+            <!-- Maklumat Item -->
+            <div class="col-md-6">
+              <div class="detail-section h-100">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                  <i class="ti ti-package text-primary"></i>
+                  <span class="detail-label mb-0" style="font-size:0.75rem;">MAKLUMAT TEMPAHAN</span>
+                </div>
+                <div class="mb-2">
+                  <div class="detail-label">Item Ditempah</div>
+                  <div class="detail-value" id="detail_item">-</div>
+                </div>
+                <div class="mb-2">
+                  <div class="detail-label">Jenis</div>
+                  <div class="detail-value" id="detail_type">-</div>
+                </div>
+                <div class="mb-2" id="detail_qty_row">
+                  <div class="detail-label">Kuantiti</div>
+                  <div class="detail-value" id="detail_qty">-</div>
+                </div>
+                <div>
+                  <div class="detail-label">Tujuan</div>
+                  <div class="detail-value" id="detail_purpose" style="white-space:normal;">-</div>
+                </div>
+              </div>
+            </div>
+            <!-- Maklumat Tarikh -->
+            <div class="col-12">
+              <div class="detail-section">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                  <i class="ti ti-calendar text-primary"></i>
+                  <span class="detail-label mb-0" style="font-size:0.75rem;">MAKLUMAT JADUAL</span>
+                </div>
+                <div class="row g-3 text-center">
+                  <div class="col-5">
+                    <div class="detail-label">TARIKH &amp; MASA MULA</div>
+                    <div class="fw-bold text-primary fs-5" id="detail_start">-</div>
+                  </div>
+                  <div class="col-2 d-flex align-items-center justify-content-center">
+                    <i class="ti ti-arrow-right text-muted fs-5"></i>
+                  </div>
+                  <div class="col-5">
+                    <div class="detail-label">TARIKH &amp; MASA TAMAT</div>
+                    <div class="fw-bold text-success fs-5" id="detail_end">-</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/siscontoh/assets/monster/libs/jquery/dist/jquery.min.js"></script>
+  <script src="/siscontoh/assets/monster/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/siscontoh/assets/monster/libs/simplebar/dist/simplebar.min.js"></script>
+  <script src="/siscontoh/assets/monster/js/theme/app.init.js"></script>
+  <script src="/siscontoh/assets/monster/js/theme/theme.js"></script>
+  <script src="/siscontoh/assets/monster/js/theme/app.min.js"></script>
+  <script src="/siscontoh/assets/monster/js/theme/sidebarmenu.js"></script>
+
+  <!-- Booking Logic -->
+  <script>
+    function setBookingType(type) {
+      $('#booking_type').val(type);
+      $('.booking-tab').removeClass('active');
+      $(`.booking-tab[data-type="${type}"]`).addClass('active');
+      updateItems();
+    }
+
+    function updateSummary() {
+      const type = $('#booking_type').val();
+      const item = $('#booking_item').val();
+      const qty = $('#booking_qty').val();
+      const participants = $('#booking_participants').val();
+
+      $('#summary_type').text(type || '-');
+      $('#summary_item').text(item || '-');
+
+      // Venue Capacities
+      const venueCapacities = {
+        'Gelanggang Futsal A': 20,
+        'Gelanggang Futsal B': 20,
+        'Dewan Badminton': 50
+      };
+
+      // Sync active tab in case it was changed via select/param
+      $('.booking-tab').removeClass('active');
+      $(`.booking-tab[data-type="${type}"]`).addClass('active');
+
+      if (type === 'Alatan Sukan') {
+        $('#qty_container').removeClass('d-none');
+        $('#summary_qty_row').removeClass('d-none');
+        $('#summary_qty').text(qty + ' Unit');
+        
+        $('#participants_container').addClass('d-none');
+        $('#summary_participants_row').addClass('d-none');
+
+        // Find max qty
+        const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+        const selected = equipment.find(e => e.name === item);
+        if (selected) {
+          $('#max_qty_label').text('Unit Tersedia: ' + selected.quantity);
+          $('#booking_qty').attr('max', selected.quantity);
+        }
+      } else {
+        $('#qty_container').addClass('d-none');
+        $('#summary_qty_row').addClass('d-none');
+        
+        $('#participants_container').removeClass('d-none');
+        $('#summary_participants_row').removeClass('d-none');
+        $('#summary_participants').text(participants + ' Orang');
+
+        const cap = venueCapacities[item] || 0;
+        $('#capacity_label').text('Kapasiti Maks: ' + cap);
+        
+        if (parseInt(participants) > cap && cap > 0) {
+          $('#booking_participants').addClass('is-invalid');
+        } else {
+          $('#booking_participants').removeClass('is-invalid');
+        }
+      }
+    }
+
+    function updateItems() {
+      const type = $('#booking_type').val();
+      const itemSelect = $('#booking_item');
+      itemSelect.empty().append('<option value="">Sila Pilih...</option>');
+
+      if (type === 'Fasiliti / Tempat Sukan') {
+        const venues = ['Gelanggang Futsal A', 'Gelanggang Futsal B', 'Dewan Badminton'];
+        venues.forEach(v => itemSelect.append(`<option value="${v}">${v}</option>`));
+      } else {
+        const defaultEquipment = [
+          { name: 'Bola Sepak' },
+          { name: 'Raket Badminton' },
+          { name: 'Net Sepak Takraw' }
+        ];
+        let equipment = JSON.parse(localStorage.getItem('esport_equipment')) || defaultEquipment;
+        equipment.forEach(e => {
+          if (e.status === 'Available') {
+            itemSelect.append(`<option value="${e.name}">${e.name}</option>`);
+          }
+        });
+      }
+      updateSummary();
+    }
+
+    $(document).ready(function () {
+      const defaultUser = {
+        name: 'Pelajar UMT',
+        email: 'pelajar@umt.edu.my',
+        matrix: 'S60000',
+        phone: '012-3456789',
+        avatar: 'https://ui-avatars.com/api/?name=Pelajar+UMT&background=763ebd&color=fff'
+      };
+
+      function loadUserData() {
+        let user;
+        if (localStorage.getItem('user_role') === 'admin') {
+          user = JSON.parse(localStorage.getItem('esport_admin'));
+          $('a[href="profile.html"]').attr('href', 'admin_profile.html');
+        } else {
+          user = JSON.parse(localStorage.getItem('esport_user')) || defaultUser;
+        }
+        
+        if (user) {
+          $('.user-name-text').text(user.name);
+          $('.user-email-text').text(user.email);
+          $('.user-id-text').text(user.matrik || user.staff_id || '-');
+          $('.user-avatar-img').attr('src', user.avatar);
+        }
+      }
+
+      // Theme Management
+      function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+      }
+
+      function updateThemeIcon(theme) {
+        const icon = $('#theme-icon');
+        if (theme === 'dark') {
+          icon.removeClass('ti-moon').addClass('ti-sun');
+        } else {
+          icon.removeClass('ti-sun').addClass('ti-moon');
+        }
+      }
+
+      $('#theme-toggle').on('click', function () {
+        const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+        document.documentElement.setAttribute('data-bs-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+      });
+
+      initTheme();
+      loadUserData();
+      
+      if(localStorage.getItem('user_role') === 'admin') {
+        $('.admin-menu-section').removeClass('d-none');
+      }
+      
+      // Initialize items
+      updateItems();
+
+      // Logout and Notification Logic
+      window.logout = function () {
+        Swal.fire({
+          title: 'Log Keluar?',
+          text: "Adakah anda pasti mahu keluar dari sistem?",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#763ebd',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Ya, Keluar',
+          cancelButtonText: 'Batal'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = 'index.html';
+          }
+        });
+      };
+
+      function checkNotifications() {
+        const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+        const unread = bookings.filter(b => !b.read);
+
+        const count = unread.length;
+        if (count > 0) {
+          $('#notification_dot').text(count).css('display', 'inline-flex');
+          $('#notification_count').text(count + ' Baru');
+
+          const list = $('#notification_list');
+          list.empty();
+
+          unread.forEach(b => {
+            let statusText = 'DALAM PROSES';
+            let statusClass = 'text-warning';
+            let icon = 'ti-clock-hour-4';
+
+            if (b.status === 'Approved') {
+              statusText = 'LULUS';
+              statusClass = 'text-success';
+              icon = 'ti-circle-check';
+            } else if (b.status === 'Rejected') {
+              statusText = 'DITOLAK';
+              statusClass = 'text-danger';
+              icon = 'ti-circle-x';
+            } else if (b.status === 'Returned') {
+              statusText = 'DIPULANGKAN';
+              statusClass = 'text-info';
+              icon = 'ti-refresh';
+            }
+
+            list.append(`
+              <a href="my_bookings.html" class="py-3 px-7 d-flex align-items-center dropdown-item border-bottom gap-3">
+                <span class="d-flex align-items-center justify-content-center bg-light rounded-circle p-2" style="min-width: 40px; height: 40px;">
+                  <i class="ti ${icon} ${statusClass} fs-6"></i>
+                </span>
+                <div class="d-inline-block v-middle">
+                  <h6 class="mb-0 fs-3 fw-semibold lh-base">Tempahan ${statusText}</h6>
+                  <span class="fs-2 d-block text-body-secondary text-truncate" style="max-width: 180px;">${b.item} pada ${new Date(b.start_time).toLocaleDateString()}</span>
+                </div>
+              </a>
+            `);
+          });
+        } else {
+          $('#notification_dot').hide();
+          $('#notification_count').text('0 Baru');
+          $('#notification_list').html('<div class="py-6 px-7 text-center text-muted">Tiada notifikasi baru</div>');
+        }
+      }
+
+      window.clearNotifications = function () {
+        const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+        bookings.forEach(b => b.read = true);
+        localStorage.setItem('esport_bookings', JSON.stringify(bookings));
+        checkNotifications();
+      }
+
+      checkNotifications();
+      setInterval(checkNotifications, 10000);
+
+      // Search Submit
+      $('#search_input').on('keypress', function (e) {
+        if (e.which == 13) {
+          Swal.fire({
+            icon: 'info',
+            title: 'Carian Pantas',
+            text: 'Hasil carian untuk: "' + $(this).val() + '" akan dipaparkan di Papan Pemuka.',
+            confirmButtonText: 'Kembali ke Dashboard'
+          }).then(() => {
+            window.location.href = 'dashboard.html';
+          });
+          $('#searchModal').modal('hide');
+        }
+      });
+
+      // Sidebar Toggle
+      // Handle query parameters if coming from dashboard
+      const urlParams = new URLSearchParams(window.location.search);
+      const itemParam = urlParams.get('item');
+      const typeParam = urlParams.get('type');
+
+      if (typeParam || itemParam) {
+        const venues = ['Gelanggang Futsal A', 'Gelanggang Futsal B', 'Dewan Badminton'];
+        let isVenue = false;
+        let itemName = itemParam;
+        
+        if (itemParam === 'football') itemName = "Bola Sepak";
+        else if (itemParam === 'racket') itemName = "Raket Badminton";
+
+        if (typeParam === 'venue' || (itemName && venues.includes(itemName))) {
+          isVenue = true;
+        }
+
+        if (isVenue) {
+          $('#booking_type').val('Fasiliti / Tempat Sukan');
+        } else {
+          $('#booking_type').val('Alatan Sukan');
+        }
+        
+        updateItems();
+
+        if (itemName) {
+          // Check if item exists in dropdown, if not add it (case where admin added it)
+          if ($(`#booking_item option[value="${itemName}"]`).length === 0) {
+            $('#booking_item').append(`<option value="${itemName}">${itemName}</option>`);
+          }
+          $('#booking_item').val(itemName);
+        }
+        updateSummary();
+      }
+
+      $('#booking_type').on('change', updateItems);
+
+      $('#btn_submit_booking').on('click', function () {
+        const termsChecked = $('#termsCheck').is(':checked');
+        if (!termsChecked) {
+          Swal.fire({ icon: 'error', title: 'Ralat', text: 'Sila setuju dengan terma dan syarat terlebih dahulu.' });
+          return;
+        }
+
+        const user = JSON.parse(localStorage.getItem('esport_user')) || defaultUser;
+
+        const booking = {
+          id: 'BKG-' + Math.floor(Math.random() * 10000),
+          type: $('#booking_type').val(),
+          item: $('#booking_item').val(),
+          quantity: $('#booking_type').val() === 'Alatan Sukan' ? parseInt($('#booking_qty').val()) : 1,
+          participants: $('#booking_type').val() === 'Fasiliti / Tempat Sukan' ? parseInt($('#booking_participants').val()) : 0,
+          start_time: $('#start_time').val(),
+          end_time: $('#end_time').val(),
+          purpose: $('#purpose').val(),
+          status: 'Pending',
+          date_created: new Date().toISOString(),
+          read: false,
+          user_name: user.name,
+          user_matrik: user.matrix || user.matrik,
+          user_email: user.email,
+          user_phone: user.phone,
+          user_avatar: user.avatar
+        };
+
+        // Validate Capacity
+        if (booking.type === 'Fasiliti / Tempat Sukan') {
+          const venueCapacities = { 'Gelanggang Futsal A': 20, 'Gelanggang Futsal B': 20, 'Dewan Badminton': 50 };
+          const cap = venueCapacities[booking.item];
+          if (booking.participants > cap) {
+            Swal.fire({ icon: 'error', title: 'Kapasiti Melebihi Had', text: `Maaf, fasiliti ini hanya boleh memuatkan maksimum ${cap} orang.` });
+            return;
+          }
+        }
+
+        if (!booking.item || !booking.start_time || !booking.end_time || !booking.purpose) {
+          Swal.fire({ icon: 'warning', title: 'Maklumat Tidak Lengkap', text: 'Sila isi semua ruangan yang wajib.' });
+          return;
+        }
+
+        // Capacity-based Conflict Check Logic
+        let bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+        const newStart = new Date(booking.start_time);
+        const newEnd = new Date(booking.end_time);
+
+        if (newStart >= newEnd) {
+          Swal.fire({ icon: 'error', title: 'Ralat Tarikh', text: 'Tarikh tamat mesti selepas tarikh mula.' });
+          return;
+        }
+
+        if (booking.type === 'Fasiliti / Tempat Sukan') {
+          const venueCapacities = { 'Gelanggang Futsal A': 20, 'Gelanggang Futsal B': 20, 'Dewan Badminton': 50 };
+          const maxCap = venueCapacities[booking.item] || 20;
+
+          const overlapping = bookings.filter(b => {
+            if (b.item === booking.item && (b.status === 'Approved' || b.status === 'Pending')) {
+              const bStart = new Date(b.start_time);
+              const bEnd = new Date(b.end_time);
+              return (newStart < bEnd) && (newEnd > bStart);
+            }
+            return false;
+          });
+
+          const totalOccupied = overlapping.reduce((sum, b) => sum + (parseInt(b.participants) || 0), 0);
+          const available = maxCap - totalOccupied;
+
+          if (booking.participants > available) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Kapasiti Penuh / Slot Bertindih',
+              text: `Maaf, baki kapasiti ${booking.item} untuk waktu tersebut hanya tinggal ${available} orang. Sila kurangkan bilangan peserta atau pilih waktu lain.`,
+              footer: '<a href="javascript:void(0)" onclick="showCalendar()">Lihat jadual penuh</a>'
+            });
+            return;
+          }
+        } else {
+          // Exclusive check for Equipment (simplification)
+          const conflict = bookings.find(b => {
+            if (b.item === booking.item && b.type === 'Alatan Sukan' && (b.status === 'Approved' || b.status === 'Pending')) {
+              const bStart = new Date(b.start_time);
+              const bEnd = new Date(b.end_time);
+              return (newStart < bEnd) && (newEnd > bStart);
+            }
+            return false;
+          });
+
+          if (conflict) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Slot Bertindih',
+              text: `Maaf, ${booking.item} telah ditempah pada waktu tersebut. Sila pilih waktu atau alatan lain.`,
+            });
+            return;
+          }
+        }
+
+        // Save to localStorage
+        bookings.push(booking);
+        localStorage.setItem('esport_bookings', JSON.stringify(bookings));
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Berjaya!',
+          text: 'Tempahan anda telah berjaya dihantar dan sedang diproses.',
+          confirmButtonColor: '#763ebd'
+        }).then(() => {
+          window.location.href = 'my_bookings.html';
+        });
+      });
+
+      // Calendar Logic
+      let calendar;
+      window.showCalendar = function () {
+        $('#calendarModal').modal('show');
+
+        setTimeout(() => {
+          const calendarEl = document.getElementById('calendar');
+          if (!calendar) {
+            calendar = new FullCalendar.Calendar(calendarEl, {
+              initialView: 'timeGridWeek',
+              headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+              },
+              slotMinTime: '08:00:00',
+              slotMaxTime: '23:00:00',
+              allDaySlot: false,
+              locale: 'ms',
+              events: getCalendarEvents()
+            });
+            calendar.render();
+          } else {
+            calendar.removeAllEvents();
+            calendar.addEventSource(getCalendarEvents());
+            calendar.render();
+          }
+        }, 200);
+      };
+
+      function getCalendarEvents() {
+        const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+        return bookings
+          .filter(b => b.status === 'Approved')
+          .map(b => ({
+            id: b.id,
+            title: b.item + ' (' + b.id + ')',
+            start: b.start_time,
+            end: b.end_time,
+            backgroundColor: '#763ebd',
+            borderColor: '#763ebd',
+            extendedProps: { bookingId: b.id }
+          }));
+      }
+
+      // View booking details (Calendar version)
+      window.viewBooking = function (bookingId) {
+        const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+        const b = bookings.find(x => x.id === bookingId);
+        if (!b) return;
+
+        // Try to get user info saved with booking, else fallback to current user (for self-view)
+        const currentUser = JSON.parse(localStorage.getItem('esport_user')) || defaultUser;
+        const userName  = b.user_name  || (b.user_id === currentUser.id ? currentUser.name : 'Pelajar UMT');
+        const userMatrik = b.user_matrik || (b.user_id === currentUser.id ? (currentUser.matrix || currentUser.matrik) : '-');
+        const userEmail = b.user_email || (b.user_id === currentUser.id ? currentUser.email : '-');
+        const userPhone = b.user_phone || (b.user_id === currentUser.id ? currentUser.phone : '-');
+        const userAvatar = b.user_avatar || (b.user_id === currentUser.id ? currentUser.avatar : 
+          `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=763ebd&color=fff`);
+
+        const statusMap = {
+          Pending:  '<span class="badge bg-warning rounded-pill px-3 py-2">Sedang Diproses</span>',
+          Approved: '<span class="badge bg-success rounded-pill px-3 py-2">Diluluskan</span>',
+          Rejected: '<span class="badge bg-danger  rounded-pill px-3 py-2">Ditolak</span>',
+          Returned: '<span class="badge bg-info    rounded-pill px-3 py-2">Dipulangkan</span>',
+        };
+
+        $('#detail_booking_id').text(b.id);
+        $('#detail_status_badge').html(statusMap[b.status] || b.status);
+        $('#detail_user_avatar').attr('src', userAvatar);
+        $('#detail_user_name').text(userName);
+        $('#detail_user_matrik').text(userMatrik);
+        $('#detail_user_email').text(userEmail);
+        $('#detail_user_phone').text(userPhone);
+        $('#detail_item').text(b.item);
+        $('#detail_type').text(b.type);
+        $('#detail_purpose').text(b.purpose || '-');
+        $('#detail_start').text(new Date(b.start_time).toLocaleString('ms-MY'));
+        $('#detail_end').text(new Date(b.end_time).toLocaleString('ms-MY'));
+
+        if (b.type === 'Alatan Sukan') {
+          $('#detail_qty_row').show();
+          $('#detail_qty').text((b.quantity || 1) + ' Unit');
+        } else {
+          $('#detail_qty_row').hide();
+        }
+
+        // Close calendar modal before showing detail modal if needed
+        $('#calendarModal').modal('hide');
+        setTimeout(() => {
+          new bootstrap.Modal(document.getElementById('bookingDetailModal')).show();
+        }, 400);
+      };
+
+      // Add event click to calendar
+      function initCalendar() {
+        const calendarEl = document.getElementById('calendar');
+        calendar = new FullCalendar.Calendar(calendarEl, {
+          initialView: 'timeGridWeek',
+          headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+          },
+          slotMinTime: '08:00:00',
+          slotMaxTime: '23:00:00',
+          allDaySlot: false,
+          locale: 'ms',
+          events: getCalendarEvents(),
+          eventClick: function(info) {
+            viewBooking(info.event.extendedProps.bookingId);
+          }
+        });
+        calendar.render();
+      }
+
+      window.showCalendar = function () {
+        $('#calendarModal').modal('show');
+        setTimeout(() => {
+          if (!calendar) {
+            initCalendar();
+          } else {
+            calendar.removeAllEvents();
+            calendar.addEventSource(getCalendarEvents());
+            calendar.render();
+          }
+        }, 200);
+      };
+
+      // Search function
+      function performSearch() {
+        const value = $('#search_input').val().toLowerCase();
+        // This page doesn't have a table to filter, so we redirect to dashboard with search query
+        window.location.href = 'dashboard.html?search=' + encodeURIComponent(value);
+      }
+
+      $('#btn_search_submit').on('click', performSearch);
+      $('#search_input').on('keypress', function (e) {
+        if (e.which == 13) {
+          performSearch();
+        }
+      });
+
+      // Toggle sidebar explicitly for this page
+      $('.sidebartoggler').on('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        var mainWrapper = $('#main-wrapper');
+        if ($(window).width() < 1199) {
+          mainWrapper.toggleClass('show-sidebar');
+        } else {
+          var currentType = mainWrapper.attr('data-sidebartype') || $('body').attr('data-sidebartype');
+          var newType = (currentType === 'full') ? 'mini-sidebar' : 'full';
+          $('body').attr('data-sidebartype', newType);
+          mainWrapper.attr('data-sidebartype', newType);
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

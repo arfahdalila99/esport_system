@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="ms" dir="ltr" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/808/808545.png" />
+
+  <!-- CDNs for Tailwind CSS, FontAwesome, Chart.js, SweetAlert2 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              300: '#c084fc',
+              400: '#a855f7',
+              500: '#763ebd',
+              600: '#6d28d9',
+              700: '#5b21b6',
+              800: '#4c1d95',
+              900: '#3b0764',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <title>E-AlatSukan - Sistem Tempahan Alat Sukan Pintar</title>
+
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif !important;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .dark .glass-card {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(118, 62, 189, 0.3);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(118, 62, 189, 0.5);
+    }
+
+    /* Active navigation links */
+    .nav-active {
+      background: linear-gradient(135deg, rgba(118, 62, 189, 0.15) 0%, rgba(118, 62, 189, 0.05) 100%);
+      color: #763ebd !important;
+      border-left: 4px solid #763ebd;
+    }
+
+    .dark .nav-active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(168, 85, 247, 0.05) 100%);
+      color: #c084fc !important;
+      border-left: 4px solid #c084fc;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ==================== SCREEN: LOGIN ==================== -->
+  <section id="screen-login"
+    class="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-violet-100 via-indigo-50 to-purple-100 dark:from-slate-950 dark:via-slate-900 dark:to-purple-950">
+    <div
+      class="max-w-md w-full space-y-8 glass-card p-8 rounded-2xl shadow-xl transition-all duration-300 transform hover:scale-[1.01]">
+      <div class="text-center">
+        <div
+          class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-500 to-brand-400 text-white shadow-lg mb-4">
+          <i class="fa-solid fa-volleyball text-3xl animate-bounce"></i>
+        </div>
+        <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          E-AlatSukan
+        </h2>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          Sistem Tempahan Tempat & Alat Sukan Pintar
+        </p>
+      </div>
+
+      <!-- Login Area -->
+      <div id="login-area" class="space-y-6">
+        <form class="mt-8 space-y-6" id="loginForm">
+          <!-- Error Alert Container -->
+          <div id="login-error-alert" class="hidden bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 p-3 rounded-lg text-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation text-base"></i>
+            <span id="login-error-text">ID Pengguna atau Kata Laluan Salah!</span>
+          </div>
+          <div class="rounded-md space-y-4">
+            <div>
+              <label for="userid" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">ID Pengguna</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-user"></i>
+                </div>
+                <input id="userid" name="userid" type="text" required class="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-2.5 border border-slate-300 dark:border-slate-700 placeholder-slate-400 text-slate-900 dark:text-white bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:z-10 sm:text-sm" placeholder="Masukkan ID Pengguna">
+              </div>
+            </div>
+            <div>
+              <label for="password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Kata Laluan</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-lock"></i>
+                </div>
+                <input id="password" name="password" type="password" required class="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-2.5 border border-slate-300 dark:border-slate-700 placeholder-slate-400 text-slate-900 dark:text-white bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:z-10 sm:text-sm" placeholder="Kata Laluan">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 shadow-md transition-all duration-150">
+              Log Masuk Sistem <i class="fa-solid fa-arrow-right ml-2 self-center"></i>
+            </button>
+          </div>
+        </form>
+
+        <div class="text-center text-xs mt-4">
+          <span class="text-slate-400">Pengguna kali pertama? </span>
+          <button onclick="toggleLoginRegister(true)" class="text-brand-500 hover:underline font-bold">Daftar Akaun Baru</button>
+        </div>
+      </div>
+
+      <!-- Register Area (Hidden by default) -->
+      <div id="register-area" class="space-y-6 hidden">
+        <form class="space-y-4" id="registerForm">
+          <!-- Register Error Alert -->
+          <div id="register-error-alert" class="hidden bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 p-3 rounded-lg text-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation text-base"></i>
+            <span id="register-error-text">ID Pengguna telah wujud!</span>
+          </div>
+
+          <div>
+            <label for="reg-id" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">ID Pengguna / No. Matrik</label>
+            <input id="reg-id" type="text" required class="appearance-none rounded-lg relative block w-full px-3 py-2.5 border border-slate-300 dark:border-slate-700 placeholder-slate-400 text-slate-900 dark:text-white bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm" placeholder="Contoh: S60000">
+          </div>
+          <div>
+            <label for="reg-name" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Penuh</label>
+            <input id="reg-name" type="text" required class="appearance-none rounded-lg relative block w-full px-3 py-2.5 border border-slate-300 dark:border-slate-700 placeholder-slate-400 text-slate-900 dark:text-white bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm" placeholder="Nama Penuh Anda">
+          </div>
+          <div>
+            <label for="reg-email" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">E-mel</label>
+            <input id="reg-email" type="email" required class="appearance-none rounded-lg relative block w-full px-3 py-2.5 border border-slate-300 dark:border-slate-700 placeholder-slate-400 text-slate-900 dark:text-white bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm" placeholder="Contoh: pelajar@umt.edu.my">
+          </div>
+          <div>
+            <label for="reg-password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Kata Laluan</label>
+            <input id="reg-password" type="password" required class="appearance-none rounded-lg relative block w-full px-3 py-2.5 border border-slate-300 dark:border-slate-700 placeholder-slate-400 text-slate-900 dark:text-white bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm" placeholder="Minima 6 aksara">
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 shadow-md transition-all">
+              Daftar Akaun Sekarang
+            </button>
+          </div>
+        </form>
+
+        <div class="text-center text-xs mt-4">
+          <span class="text-slate-400">Sudah mempunyai akaun? </span>
+          <button onclick="toggleLoginRegister(false)" class="text-brand-500 hover:underline font-bold">Log Masuk</button>
+        </div>
+      </div>
+
+      <div
+        class="mt-6 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl text-center text-xs space-y-1.5 border border-slate-100 dark:border-slate-800">
+        <h6 class="font-bold text-slate-700 dark:text-slate-300 mb-1"><i class="fa-solid fa-circle-info mr-1"></i> Mod
+          Demo Khas</h6>
+        <p class="text-slate-500 dark:text-slate-400">ID Pentadbir: <span
+            class="font-mono text-rose-500 font-semibold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded">admin</span>
+          | K.Laluan: <span
+            class="font-mono text-rose-500 font-semibold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded">password</span>
+        </p>
+        <p class="text-slate-500 dark:text-slate-400">ID Peminjam: <span
+            class="font-mono text-rose-500 font-semibold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded">pelajar</span>
+          | K.Laluan: <span
+            class="font-mono text-rose-500 font-semibold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded">password</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SHELL: APP LAYOUT (HIDDEN ON LOGIN) ==================== -->
+  <div id="app-shell" class="hidden flex-grow flex flex-col md:flex-row min-h-screen">
+
+    <!-- SIDEBAR -->
+    <aside
+      class="w-full md:w-64 bg-white dark:bg-slate-950 border-b md:border-r border-slate-200 dark:border-slate-800 flex flex-col shadow-sm shrink-0">
+      <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-900">
+        <div class="flex items-center gap-2.5">
+          <div
+            class="bg-gradient-to-tr from-brand-600 to-brand-500 text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-md">
+            <i class="fa-solid fa-trophy text-lg"></i>
+          </div>
+          <span class="font-black text-lg tracking-tight text-slate-800 dark:text-white">E-SPORT <span
+              class="text-brand-500 dark:text-brand-400">UMT</span></span>
+        </div>
+        <!-- Light/Dark Toggle -->
+        <button id="theme-toggle"
+          class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white border border-slate-200 dark:border-slate-800 transition-colors">
+          <i class="fa-solid fa-moon dark:hidden text-md"></i>
+          <i class="fa-solid fa-sun hidden dark:block text-md text-amber-400"></i>
+        </button>
+      </div>
+
+      <!-- User quick status -->
+      <div
+        class="p-4 mx-4 my-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-900 rounded-xl flex items-center gap-3">
+        <img id="sidebar-avatar" src="" alt="Avatar"
+          class="w-10 h-10 rounded-full border border-brand-200 dark:border-brand-900 bg-brand-50 object-cover" />
+        <div class="overflow-hidden">
+          <h6 id="sidebar-name" class="font-bold text-sm truncate text-slate-900 dark:text-white">Pelajar UMT</h6>
+          <span id="sidebar-role"
+            class="text-xs font-semibold text-brand-500 dark:text-brand-400 capitalize bg-brand-50 dark:bg-brand-950/50 px-2 py-0.5 rounded-full inline-block mt-0.5">Peminjam</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-grow p-4 space-y-1.5">
+        <!-- Student Links -->
+        <div id="nav-student" class="space-y-1">
+          <span
+            class="block px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-600 mb-2">MENU
+            PEMINJAM</span>
+          <a href="javascript:void(0)" onclick="switchScreen('student-dashboard')" id="link-student-dashboard"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-950 dark:hover:text-white transition-all">
+            <i class="fa-solid fa-house-chimney w-5 text-center"></i> Laman Utama
+          </a>
+          <a href="javascript:void(0)" onclick="switchScreen('booking-form')" id="link-booking-form"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-950 dark:hover:text-white transition-all">
+            <i class="fa-solid fa-calendar-plus w-5 text-center"></i> Buat Tempahan
+          </a>
+          <a href="javascript:void(0)" onclick="switchScreen('my-bookings')" id="link-my-bookings"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-950 dark:hover:text-white transition-all">
+            <i class="fa-solid fa-list-check w-5 text-center"></i> Tempahan Saya
+          </a>
+          <a href="javascript:void(0)" onclick="switchScreen('student-profile')" id="link-student-profile"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-950 dark:hover:text-white transition-all">
+            <i class="fa-solid fa-user-gear w-5 text-center"></i> Profil Akaun
+          </a>
+        </div>
+
+        <!-- Admin Links -->
+        <div id="nav-admin" class="space-y-1 hidden">
+          <span
+            class="block px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-600 mb-2">MENU
+            ADMIN</span>
+          <a href="javascript:void(0)" onclick="switchScreen('admin-dashboard')" id="link-admin-dashboard"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-950 dark:hover:text-white transition-all">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard Utama
+          </a>
+          <a href="javascript:void(0)" onclick="switchScreen('admin-bookings')" id="link-admin-bookings"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-950 dark:hover:text-white transition-all">
+            <i class="fa-solid fa-file-invoice w-5 text-center"></i> Urus Tempahan
+          </a>
+          <a href="javascript:void(0)" onclick="switchScreen('admin-equipment')" id="link-admin-equipment"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-950 dark:hover:text-white transition-all">
+            <i class="fa-solid fa-boxes-packing w-5 text-center"></i> Urus Inventori
+          </a>
+          <a href="javascript:void(0)" onclick="switchScreen('admin-users')" id="link-admin-users"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-950 dark:hover:text-white transition-all">
+            <i class="fa-solid fa-users-gear w-5 text-center"></i> Ahli & Log Masuk
+          </a>
+          <a href="javascript:void(0)" onclick="switchScreen('admin-report')" id="link-admin-report"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-950 dark:hover:text-white transition-all">
+            <i class="fa-solid fa-print w-5 text-center"></i> Laporan Sukan
+          </a>
+          <a href="javascript:void(0)" onclick="switchScreen('admin-profile')" id="link-admin-profile"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-950 dark:hover:text-white transition-all">
+            <i class="fa-solid fa-circle-user w-5 text-center"></i> Profil Admin
+          </a>
+        </div>
+      </nav>
+
+      <!-- Logout footer -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-900">
+        <button onclick="logout()"
+          class="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-sm font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 border border-slate-100 dark:border-slate-900 hover:border-rose-150 transition-all">
+          <i class="fa-solid fa-power-off"></i> Log Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT WRAPPER -->
+    <main class="flex-grow flex flex-col min-w-0 bg-slate-50 dark:bg-slate-900 transition-colors p-4 md:p-8">
+
+      <!-- ==================== SCREEN: STUDENT DASHBOARD ==================== -->
+      <div id="screen-student-dashboard" class="space-y-6 screen-container hidden">
+
+        <!-- Welcome Jumbotron -->
+        <div
+          class="p-6 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white shadow-lg relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div class="z-10 max-w-xl">
+            <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Selamat Kembali, <span
+                class="user-display-name">Pelajar UMT</span>! 👋</h2>
+            <p class="mt-1.5 opacity-85 text-sm">Semak status tempahan atau buat tempahan gelanggang dan alatan sukan
+              yang anda gemari hari ini.</p>
+          </div>
+          <button onclick="switchScreen('booking-form')"
+            class="z-10 py-2.5 px-5 bg-white text-brand-600 hover:bg-slate-50 rounded-xl text-sm font-bold shadow-md transition-all">
+            <i class="fa-solid fa-calendar-days mr-1.5"></i> Tempah Sekarang
+          </button>
+        </div>
+
+        <!-- Dashboard Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="glass-card p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950/50 text-brand-500 dark:text-brand-400 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-clipboard-list"></i>
+            </div>
+            <div>
+              <span
+                class="block text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Jumlah
+                Tempahan</span>
+              <h3 id="stat-student-total" class="text-2xl font-black text-slate-800 dark:text-white mt-0.5">0</h3>
+            </div>
+          </div>
+          <div class="glass-card p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-500 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+              <span
+                class="block text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Menunggu
+                Kelulusan</span>
+              <h3 id="stat-student-pending" class="text-2xl font-black text-slate-800 dark:text-white mt-0.5">0</h3>
+            </div>
+          </div>
+          <div class="glass-card p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-500 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+              <span
+                class="block text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Diluluskan</span>
+              <h3 id="stat-student-approved" class="text-2xl font-black text-slate-800 dark:text-white mt-0.5">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Venues Section -->
+        <div class="glass-card rounded-2xl shadow-sm overflow-hidden p-6">
+          <div class="flex items-center gap-3.5 mb-5 border-b border-slate-100 dark:border-slate-800/80 pb-4">
+            <div class="w-10 h-10 bg-brand-500/10 text-brand-500 rounded-lg flex items-center justify-center text-lg">
+              <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-lg text-slate-900 dark:text-white">Fasiliti / Gelanggang Sukan</h4>
+              <p class="text-xs text-slate-400 dark:text-slate-500">Tempat dan gelanggang rasmi sukan Kompleks Sukan UMT
+              </p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="student-venues-grid">
+            <!-- Inject Venues Cards via JS -->
+          </div>
+        </div>
+
+        <!-- Equipment Section -->
+        <div class="glass-card rounded-2xl shadow-sm overflow-hidden p-6">
+          <div class="flex items-center gap-3.5 mb-5 border-b border-slate-100 dark:border-slate-800/80 pb-4">
+            <div class="w-10 h-10 bg-brand-500/10 text-brand-500 rounded-lg flex items-center justify-center text-lg">
+              <i class="fa-solid fa-baseball-bat-ball"></i>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-lg text-slate-900 dark:text-white">Inventori Alatan Sukan</h4>
+              <p class="text-xs text-slate-400 dark:text-slate-500">Peralatan sukan yang sedia dipinjam untuk aktiviti
+                anda</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="student-equipment-grid">
+            <!-- Inject Equipment Cards via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN: BOOKING FORM ==================== -->
+      <div id="screen-booking-form" class="space-y-6 screen-container hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900 dark:text-white">Borang Tempahan Sukan</h2>
+            <p class="text-sm text-slate-400 dark:text-slate-500">Isi maklumat tempahan tempat atau peralatan di bawah
+            </p>
+          </div>
+          <button onclick="switchScreen('student-dashboard')"
+            class="py-2 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
+            <i class="fa-solid fa-arrow-left mr-1.5"></i> Kembali
+          </button>
+        </div>
+
+        <div class="max-w-2xl mx-auto glass-card rounded-2xl shadow-sm p-6 md:p-8">
+          <form id="bookingForm" class="space-y-5">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Jenis Tempahan</label>
+              <div class="grid grid-cols-2 gap-4">
+                <label
+                  class="border-2 border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center gap-3 cursor-pointer hover:border-brand-500 transition-all select-none">
+                  <input type="radio" name="booking_type" value="Venue" checked class="accent-brand-500 scale-110"
+                    onchange="toggleBookingSelects('Venue')" />
+                  <div>
+                    <span class="block font-bold text-sm text-slate-800 dark:text-white">Gelanggang</span>
+                    <span class="block text-xs text-slate-400 mt-0.5">Futsal, Badminton, dll</span>
+                  </div>
+                </label>
+                <label
+                  class="border-2 border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center gap-3 cursor-pointer hover:border-brand-500 transition-all select-none">
+                  <input type="radio" name="booking_type" value="Equipment" class="accent-brand-500 scale-110"
+                    onchange="toggleBookingSelects('Equipment')" />
+                  <div>
+                    <span class="block font-bold text-sm text-slate-800 dark:text-white">Alatan Sukan</span>
+                    <span class="block text-xs text-slate-400 mt-0.5">Bola, Raket, dll</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Item Dropdowns -->
+            <div id="booking-item-venue-wrapper">
+              <label for="booking-venue-id"
+                class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Fasiliti /
+                Gelanggang</label>
+              <select id="booking-venue-id" onchange="updateItemLabel()"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <!-- Loaded via JS -->
+              </select>
+            </div>
+
+            <div id="booking-item-equipment-wrapper" class="hidden">
+              <label for="booking-equipment-id"
+                class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Alatan Sukan</label>
+              <select id="booking-equipment-id" onchange="updateItemLabel()"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <!-- Loaded via JS -->
+              </select>
+            </div>
+
+            <!-- Modal Trigger Button Row -->
+            <div
+              class="flex justify-between items-center bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800/80">
+              <span class="text-xs text-slate-500 dark:text-slate-400 font-medium" id="item-selection-hint">Sedia
+                disemak: -</span>
+              <button type="button" onclick="openCalendarModal()"
+                class="py-1.5 px-3 bg-brand-500/10 hover:bg-brand-500 hover:text-white text-brand-600 dark:text-brand-400 font-bold text-xs rounded-lg flex items-center gap-1.5 transition-all">
+                <i class="fa-solid fa-calendar-days"></i> Semak Jadual Ketersediaan
+              </button>
+            </div>
+
+            <!-- Booking Details Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="booking-start"
+                  class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tarikh/Masa Mula</label>
+                <input type="datetime-local" id="booking-start" required
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="booking-end"
+                  class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tarikh/Masa Tamat</label>
+                <input type="datetime-local" id="booking-end" required
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Variable Inputs -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label id="booking-qty-label" for="booking-qty"
+                  class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Bilangan Peserta</label>
+                <input type="number" id="booking-qty" min="1" max="100" value="1"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="booking-purpose"
+                class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tujuan / Catatan
+                Tempahan</label>
+              <textarea id="booking-purpose" rows="3" required
+                placeholder="Sila nyatakan tujuan anda menempah, contoh: Latihan Kelab Futsal UMT"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+            </div>
+
+            <button type="submit"
+              class="w-full py-3 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-bold rounded-xl shadow-md hover:from-brand-700 hover:to-brand-600 transition-all">
+              <i class="fa-solid fa-paper-plane mr-1.5"></i> Hantar Borang Tempahan
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN: MY BOOKINGS ==================== -->
+      <div id="screen-my-bookings" class="space-y-6 screen-container hidden">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white">Senarai Tempahan Saya</h2>
+          <p class="text-sm text-slate-400 dark:text-slate-500">Jejak kelulusan atau batalkan permohonan tempahan anda
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl shadow-sm overflow-hidden border border-slate-200 dark:border-slate-800">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="bg-slate-100/80 dark:bg-slate-900/80 text-[11px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                  <th class="px-6 py-4">Item Sukan</th>
+                  <th class="px-6 py-4">Jenis</th>
+                  <th class="px-6 py-4">Tarikh & Masa</th>
+                  <th class="px-6 py-4">Peserta / Kuantiti</th>
+                  <th class="px-6 py-4">Status</th>
+                  <th class="px-6 py-4">Ulasan Admin</th>
+                </tr>
+              </thead>
+              <tbody id="my-bookings-table-body" class="divide-y divide-slate-150 dark:divide-slate-800/80 text-sm">
+                <!-- Dynamically loaded via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN: STUDENT PROFILE ==================== -->
+      <div id="screen-student-profile" class="space-y-6 screen-container hidden">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white">Profil Akaun Peminjam</h2>
+          <p class="text-sm text-slate-400 dark:text-slate-500">Kemas kini butiran akaun pelajar anda</p>
+        </div>
+
+        <div class="max-w-2xl mx-auto glass-card rounded-2xl p-6 md:p-8 space-y-6">
+          <div
+            class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+            <div class="relative group">
+              <img id="profile-pic" src="" alt="Profile Pic"
+                class="w-24 h-24 rounded-full border border-slate-200 dark:border-slate-700 bg-brand-50 object-cover" />
+              <button onclick="changeAvatarPrompt()"
+                class="absolute inset-0 bg-black/60 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i class="fa-solid fa-camera text-xl"></i>
+              </button>
+            </div>
+            <div class="text-center sm:text-left">
+              <h4 id="profile-display-name" class="font-extrabold text-xl text-slate-900 dark:text-white">Pelajar UMT
+              </h4>
+              <span
+                class="text-sm text-brand-500 font-semibold bg-brand-50 dark:bg-brand-950/50 px-3 py-1 rounded-full inline-block mt-1">Peminjam
+                Aktif</span>
+            </div>
+          </div>
+
+          <form id="profileForm" class="space-y-4">
+            <div>
+              <label for="profile-name" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">Nama
+                Penuh</label>
+              <input type="text" id="profile-name" required
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="profile-email" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">E-mel
+                  UMT</label>
+                <input type="email" id="profile-email" required
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="profile-matrix" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">No.
+                  Matrik</label>
+                <input type="text" id="profile-matrix" required
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label for="profile-phone" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">No.
+                Telefon Bimbit</label>
+              <input type="text" id="profile-phone" placeholder="01X-XXXXXXX"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+            </div>
+
+            <button type="submit"
+              class="w-full py-3 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-bold rounded-xl shadow-md hover:from-brand-700 hover:to-brand-600 transition-all">
+              <i class="fa-solid fa-circle-check mr-1.5"></i> Simpan Maklumat Profil
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN: ADMIN DASHBOARD ==================== -->
+      <div id="screen-admin-dashboard" class="space-y-6 screen-container hidden">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white">Dashboard Analitik & Kelulusan</h2>
+          <p class="text-sm text-slate-400 dark:text-slate-500">Kawal selia tempahan gelanggang dan alatan secara
+            menyeluruh</p>
+        </div>
+
+        <!-- Admin Stats Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950/50 text-brand-500 dark:text-brand-400 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+              <span
+                class="block text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Permohonan
+                Tempahan</span>
+              <h3 id="admin-stat-total" class="text-2xl font-black mt-0.5">0</h3>
+            </div>
+          </div>
+          <div class="glass-card p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-500 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-spinner animate-spin"></i>
+            </div>
+            <div>
+              <span
+                class="block text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Menunggu
+                Tindakan</span>
+              <h3 id="admin-stat-pending" class="text-2xl font-black mt-0.5">0</h3>
+            </div>
+          </div>
+          <div class="glass-card p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 text-indigo-500 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-map-pin"></i>
+            </div>
+            <div>
+              <span
+                class="block text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Jumlah
+                Gelanggang</span>
+              <h3 id="admin-stat-venues" class="text-2xl font-black mt-0.5">0</h3>
+            </div>
+          </div>
+          <div class="glass-card p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-xl bg-teal-50 dark:bg-teal-950/30 text-teal-500 dark:text-teal-400 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <div>
+              <span
+                class="block text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Kategori
+                Alatan</span>
+              <h3 id="admin-stat-equipment" class="text-2xl font-black mt-0.5">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytical Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card p-5 rounded-2xl shadow-sm">
+            <h4 class="font-extrabold text-sm uppercase tracking-wider text-slate-400 mb-4">Statistik Tempahan
+              Gelanggang vs Alatan</h4>
+            <div class="relative h-64 flex justify-center">
+              <canvas id="chart-types"></canvas>
+            </div>
+          </div>
+          <div class="glass-card p-5 rounded-2xl shadow-sm">
+            <h4 class="font-extrabold text-sm uppercase tracking-wider text-slate-400 mb-4">Aktiviti Bulanan Tempahan
+              Sukan</h4>
+            <div class="relative h-64">
+              <canvas id="chart-monthly"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest Bookings Table -->
+        <div class="glass-card rounded-2xl shadow-sm overflow-hidden p-5">
+          <div class="flex items-center justify-between mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h4 class="font-extrabold text-md text-slate-900 dark:text-white">Urus Tempahan Terkini Peminjam</h4>
+            <button onclick="switchScreen('admin-bookings')"
+              class="text-brand-500 dark:text-brand-400 hover:text-brand-600 font-bold text-xs">
+              Lihat Semua <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="bg-slate-100/80 dark:bg-slate-900/80 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                  <th class="px-5 py-3">Peminjam</th>
+                  <th class="px-5 py-3">Item Sukan</th>
+                  <th class="px-5 py-3">Tarikh</th>
+                  <th class="px-5 py-3">Kuantiti</th>
+                  <th class="px-5 py-3">Status</th>
+                  <th class="px-5 py-3 text-right">Tindakan Kelulusan</th>
+                </tr>
+              </thead>
+              <tbody id="admin-dashboard-bookings-table"
+                class="divide-y divide-slate-150 dark:divide-slate-800/80 text-sm">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN: ADMIN BOOKINGS ==================== -->
+      <div id="screen-admin-bookings" class="space-y-6 screen-container hidden">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white">Pengurusan Tempahan Lengkap</h2>
+          <p class="text-sm text-slate-400 dark:text-slate-500">Pantau, luluskan, tolak, atau tapis rekod tempahan di dalam sistem</p>
+        </div>
+
+        <!-- Filter bar -->
+        <div
+          class="glass-card p-4 rounded-xl flex flex-wrap gap-4 items-center justify-between border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-4 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">Tapis Status:</span>
+              <select id="admin-booking-filter" onchange="resetAdminBookingsPage(); loadAdminBookings()"
+                class="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                <option value="All">Semua Tempahan</option>
+                <option value="Pending">Menunggu Tindakan</option>
+                <option value="Approved">Telah Diluluskan</option>
+                <option value="Rejected">Telah Ditolak</option>
+              </select>
+            </div>
+            
+            <div class="flex items-center gap-2 border-l border-slate-200 dark:border-slate-800/80 pl-4">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">Tapis Tarikh:</span>
+              <input type="date" id="admin-booking-date-filter" onchange="resetAdminBookingsPage(); loadAdminBookings()"
+                class="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+              <button onclick="clearAdminBookingDateFilter()" class="py-1.5 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-xs rounded-lg transition-colors">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl shadow-sm overflow-hidden border border-slate-200 dark:border-slate-800">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="bg-slate-100/80 dark:bg-slate-900/80 text-[11px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                  <th class="px-6 py-4">Peminjam</th>
+                  <th class="px-6 py-4">Item Tempahan</th>
+                  <th class="px-6 py-4">Tarikh & Masa</th>
+                  <th class="px-6 py-4">Peserta / Kuantiti</th>
+                  <th class="px-6 py-4">Tujuan</th>
+                  <th class="px-6 py-4">Status</th>
+                  <th class="px-6 py-4 text-right">Tindakan Kelulusan</th>
+                </tr>
+              </thead>
+              <tbody id="admin-bookings-table-body" class="divide-y divide-slate-150 dark:divide-slate-800/80 text-sm">
+                <!-- Loaded via JS -->
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Pagination Bar -->
+          <div class="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-wrap gap-4 bg-slate-50/50 dark:bg-slate-900/10">
+            <div class="text-xs text-slate-400 dark:text-slate-500">
+              Menunjukkan <span id="admin-bookings-page-start" class="font-bold text-slate-700 dark:text-slate-300">0</span> hingga <span id="admin-bookings-page-end" class="font-bold text-slate-700 dark:text-slate-300">0</span> daripada <span id="admin-bookings-total-count" class="font-bold text-slate-700 dark:text-slate-300">0</span> rekod
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="admin-bookings-prev-btn" onclick="changeAdminBookingsPage(-1)" class="px-3 py-1.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-bold text-xs rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-angle-left mr-1"></i> Sebelum
+              </button>
+              <span id="admin-bookings-page-number" class="text-xs font-black text-slate-700 dark:text-slate-300 px-3">Halaman 1 / 1</span>
+              <button id="admin-bookings-next-btn" onclick="changeAdminBookingsPage(1)" class="px-3 py-1.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-bold text-xs rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                Seterusnya <i class="fa-solid fa-angle-right ml-1"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN: ADMIN EQUIPMENT ==================== -->
+      <div id="screen-admin-equipment" class="space-y-6 screen-container hidden">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900 dark:text-white">Pengurusan Inventori Alat Sukan</h2>
+            <p class="text-sm text-slate-400 dark:text-slate-500">Tambah, sunting, atau padam peralatan sukan universiti
+            </p>
+          </div>
+          <button onclick="openAddEquipmentModal()"
+            class="py-2.5 px-5 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-bold rounded-xl shadow-md hover:from-brand-700 hover:to-brand-600 transition-all">
+            <i class="fa-solid fa-plus mr-1.5"></i> Tambah Alatan Baru
+          </button>
+        </div>
+
+        <div class="glass-card rounded-2xl shadow-sm overflow-hidden border border-slate-200 dark:border-slate-800">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="bg-slate-100/80 dark:bg-slate-900/80 text-[11px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                  <th class="px-6 py-4">Nama Peralatan</th>
+                  <th class="px-6 py-4">Jumlah Stok</th>
+                  <th class="px-6 py-4">Kondisi Barang</th>
+                  <th class="px-6 py-4">Status Ketersediaan</th>
+                  <th class="px-6 py-4 text-right">Pilihan Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="admin-equipment-table-body" class="divide-y divide-slate-150 dark:divide-slate-800/80 text-sm">
+                <!-- Loaded via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN: ADMIN USERS ==================== -->
+      <div id="screen-admin-users" class="space-y-6 screen-container hidden">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white">Urus Ahli & Rekod Aktiviti Log Masuk</h2>
+          <p class="text-sm text-slate-400 dark:text-slate-500">Pantau profil pengguna berdaftar serta audit keselamatan kemasukan portal</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Users List (2 Cols) -->
+          <div class="lg:col-span-2 glass-card rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+              <h4 class="font-extrabold text-sm uppercase tracking-wider text-slate-400">Senarai Pengguna Sistem</h4>
+              <button onclick="openAddUserModal()" class="py-1.5 px-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-lg transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-user-plus"></i> Tambah Pengguna
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-2.5 px-4">Nama Pengguna</th>
+                    <th class="py-2.5 px-2">ID / Matrik</th>
+                    <th class="py-2.5 px-2">E-mel</th>
+                    <th class="py-2.5 px-2">Peranan</th>
+                    <th class="py-2.5 px-2">Status</th>
+                    <th class="py-2.5 px-4 text-right">Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Login Logs (1 Col) -->
+          <div class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
+            <h4
+              class="font-extrabold text-sm uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-2">
+              Log Masuk Aktiviti</h4>
+            <div class="space-y-3 max-h-96 overflow-y-auto pr-1" id="admin-login-logs-wrapper">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN: ADMIN REPORT ==================== -->
+      <div id="screen-admin-report" class="space-y-6 screen-container hidden">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900 dark:text-white">Laporan & Statistik Tempahan Sukan</h2>
+            <p class="text-sm text-slate-400 dark:text-slate-500">Jana dan cetak penyata laporan tempahan untuk rekod
+              pentadbiran</p>
+          </div>
+          <button onclick="printReport()"
+            class="py-2.5 px-5 bg-emerald-600 text-white font-bold rounded-xl shadow-md hover:bg-emerald-700 transition-all">
+            <i class="fa-solid fa-file-pdf mr-1.5"></i> Cetak Laporan Sukan
+          </button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-800 space-y-6"
+          id="printable-report-area">
+          <div class="text-center space-y-1">
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white uppercase">KOMPLEKS SUKAN UNIVERSITI
+              MALAYSIA TERENGGANU</h3>
+            <p class="text-xs text-slate-500 uppercase font-semibold">Penyata Ringkasan Tempahan Fasiliti & Alatan
+              E-Sport UMT</p>
+            <p class="text-[10px] text-slate-400">Tarikh Dijana: <span id="report-generated-date"></span></p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 border-y border-slate-200 dark:border-slate-800 py-4 text-center">
+            <div>
+              <span class="block text-[10px] font-extrabold uppercase text-slate-400">Lulus Penuh</span>
+              <span id="report-approved-count" class="text-2xl font-black text-emerald-500">0</span>
+            </div>
+            <div>
+              <span class="block text-[10px] font-extrabold uppercase text-slate-400">Dalam Proses</span>
+              <span id="report-pending-count" class="text-2xl font-black text-amber-500">0</span>
+            </div>
+            <div>
+              <span class="block text-[10px] font-extrabold uppercase text-slate-400">Jumlah Penyata</span>
+              <span id="report-total-count" class="text-2xl font-black text-slate-800 dark:text-white">0</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr
+                  class="bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 font-extrabold text-slate-600 dark:text-slate-400">
+                  <th class="px-4 py-3">Matrik Peminjam</th>
+                  <th class="px-4 py-3">Nama Kemudahan</th>
+                  <th class="px-4 py-3">Jenis</th>
+                  <th class="px-4 py-3">Tarikh Mula</th>
+                  <th class="px-4 py-3">Kuantiti</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="report-table-body" class="divide-y divide-slate-150 dark:divide-slate-800">
+                <!-- Dynamically populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN: ADMIN PROFILE ==================== -->
+      <div id="screen-admin-profile" class="space-y-6 screen-container hidden">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white">Profil Pentadbir E-Sport</h2>
+          <p class="text-sm text-slate-400 dark:text-slate-500">Kemas kini maklumat peribadi staf pentadbir</p>
+        </div>
+
+        <div class="max-w-2xl mx-auto glass-card rounded-2xl p-6 md:p-8 space-y-6">
+          <div
+            class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+            <div class="relative group">
+              <img id="admin-profile-pic" src="" alt="Profile Pic"
+                class="w-24 h-24 rounded-full border border-slate-200 dark:border-slate-700 bg-brand-50 object-cover" />
+              <button onclick="changeAvatarPrompt()"
+                class="absolute inset-0 bg-black/60 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i class="fa-solid fa-camera text-xl"></i>
+              </button>
+            </div>
+            <div class="text-center sm:text-left">
+              <h4 id="admin-profile-display-name" class="font-extrabold text-xl text-slate-900 dark:text-white">Admin
+                E-Sport</h4>
+              <span
+                class="text-sm text-amber-500 font-semibold bg-amber-50 dark:bg-amber-950/50 px-3 py-1 rounded-full inline-block mt-1">Staf
+                Kompleks Sukan</span>
+            </div>
+          </div>
+
+          <form id="adminProfileForm" class="space-y-4">
+            <div>
+              <label for="admin-profile-name"
+                class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Staf Staf</label>
+              <input type="text" id="admin-profile-name" required
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="admin-profile-email"
+                  class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">E-mel Staf</label>
+                <input type="email" id="admin-profile-email" required
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="admin-profile-matrix"
+                  class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">ID Kakitangan</label>
+                <input type="text" id="admin-profile-matrix" required
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label for="admin-profile-phone"
+                class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">No. Telefon Pejabat /
+                Bimbit</label>
+              <input type="text" id="admin-profile-phone" placeholder="01X-XXXXXXX"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+            </div>
+
+            <button type="submit"
+              class="w-full py-3 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-bold rounded-xl shadow-md hover:from-brand-700 hover:to-brand-600 transition-all">
+              <i class="fa-solid fa-circle-check mr-1.5"></i> Simpan Profil Pentadbir
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer
+    class="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-900 py-6 text-center text-xs text-slate-400 dark:text-slate-600 select-none">
+    <p>&copy; 2026 E-AlatSukan UMT. Sistem Tempahan Alat Sukan Pintar. Semua Hak Terpelihara.</p>
+  </footer>
+
+  <!-- ==================== JS SCRIPT CORE ==================== -->
+  <script>
+    // Seeding Local Database if not existing
+    function initDatabase() {
+      if (!localStorage.getItem('esport_venues')) {
+        const defaultVenues = [
+          { id: 1, name: 'Gelanggang Futsal A', location: 'Kompleks Sukan UMT', capacity: 20, status: 'Active' },
+          { id: 2, name: 'Gelanggang Futsal B', location: 'Kompleks Sukan UMT', capacity: 20, status: 'Active' },
+          { id: 3, name: 'Dewan Badminton', location: 'Kompleks Sukan UMT', capacity: 50, status: 'Active' }
+        ];
+        localStorage.setItem('esport_venues', JSON.stringify(defaultVenues));
+      }
+
+      if (!localStorage.getItem('esport_equipment')) {
+        const defaultEquipment = [
+          { id: 1, name: 'Bola Sepak', quantity: 10, condition: 'Good', status: 'Available' },
+          { id: 2, name: 'Raket Badminton', quantity: 15, condition: 'Good', status: 'Available' },
+          { id: 3, name: 'Net Sepak Takraw', quantity: 5, condition: 'Good', status: 'Available' }
+        ];
+        localStorage.setItem('esport_equipment', JSON.stringify(defaultEquipment));
+      }
+
+      if (!localStorage.getItem('esport_users')) {
+        const defaultUsers = [
+          { id: 'admin', password: 'password', role: 'admin', name: 'Admin E-Sport', matrik: 'STAFF-123', email: 'admin@umt.edu.my', phone: '012-9999999', avatar: 'https://ui-avatars.com/api/?name=Admin+ESport&background=4f46e5&color=fff', status: 'Aktif' },
+          { id: 'pelajar', password: 'password', role: 'pelajar', name: 'Pelajar UMT', matrik: 'S60000', email: 'pelajar@umt.edu.my', phone: '012-3456789', avatar: 'https://ui-avatars.com/api/?name=Pelajar+UMT&background=763ebd&color=fff', status: 'Aktif' }
+        ];
+        localStorage.setItem('esport_users', JSON.stringify(defaultUsers));
+      }
+
+      if (!localStorage.getItem('esport_bookings')) {
+        const defaultBookings = [
+          { id: 1, user_id: 'S60000', booking_type: 'Venue', item_id: 1, start_date: '2026-05-20T10:00', end_date: '2026-05-20T12:00', purpose: 'Latihan Futsal Pelajar', quantity: 1, participants: 10, status: 'Approved', remarks: 'Diluluskan. Sila pastikan kebersihan.', created_at: new Date(Date.now() - 3600000 * 2).toISOString() },
+          { id: 2, user_id: 'S60000', booking_type: 'Equipment', item_id: 1, start_date: '2026-05-21T15:00', end_date: '2026-05-21T17:00', purpose: 'Pinjam bola sepak', quantity: 2, participants: 5, status: 'Pending', remarks: '', created_at: new Date(Date.now() - 3600000).toISOString() }
+        ];
+        localStorage.setItem('esport_bookings', JSON.stringify(defaultBookings));
+      }
+
+      if (!localStorage.getItem('esport_login_logs')) {
+        const defaultLogs = [
+          { id: 1, user_id: 'admin', name: 'Admin E-Sport', role: 'admin', timestamp: new Date(Date.now() - 600000).toISOString() },
+          { id: 2, user_id: 'S60000', name: 'Pelajar UMT', role: 'pelajar', timestamp: new Date(Date.now() - 3600000).toISOString() }
+        ];
+        localStorage.setItem('esport_login_logs', JSON.stringify(defaultLogs));
+      }
+    }
+
+    // Auth & Navigation State
+    let currentUser = null;
+    let chartTypesInstance = null;
+    let chartMonthlyInstance = null;
+
+    // Toggle login and registration views
+    window.toggleLoginRegister = function (showRegister) {
+      if (showRegister) {
+        document.getElementById('login-area').classList.add('hidden');
+        document.getElementById('register-area').classList.remove('hidden');
+      } else {
+        document.getElementById('login-area').classList.remove('hidden');
+        document.getElementById('register-area').classList.add('hidden');
+      }
+    };
+
+    // Clear register errors when typing
+    document.getElementById('reg-id').addEventListener('input', function() {
+      document.getElementById('register-error-alert').classList.add('hidden');
+      this.classList.remove('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+    });
+    document.getElementById('reg-password').addEventListener('input', function() {
+      document.getElementById('register-error-alert').classList.add('hidden');
+      this.classList.remove('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+    });
+
+    // Register Logic
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const regIdInput = document.getElementById('reg-id');
+      const regNameInput = document.getElementById('reg-name');
+      const regEmailInput = document.getElementById('reg-email');
+      const regPasswordInput = document.getElementById('reg-password');
+
+      const regId = regIdInput.value.trim().toLowerCase();
+      const regName = regNameInput.value.trim();
+      const regEmail = regEmailInput.value.trim();
+      const regPassword = regPasswordInput.value;
+
+      const errorAlert = document.getElementById('register-error-alert');
+      const errorText = document.getElementById('register-error-text');
+
+      errorAlert.classList.add('hidden');
+      regIdInput.classList.remove('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+      regPasswordInput.classList.remove('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+
+      if (regId.length < 3) {
+        errorText.innerText = 'ID Pengguna mestilah sekurang-kurangnya 3 aksara!';
+        errorAlert.classList.remove('hidden');
+        regIdInput.classList.add('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+        return;
+      }
+
+      if (regPassword.length < 6) {
+        errorText.innerText = 'Kata laluan mestilah sekurang-kurangnya 6 aksara!';
+        errorAlert.classList.remove('hidden');
+        regPasswordInput.classList.add('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('esport_users')) || [];
+      if (users.find(u => u.id === regId)) {
+        errorText.innerText = 'ID Pengguna ini telah wujud!';
+        errorAlert.classList.remove('hidden');
+        regIdInput.classList.add('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+        return;
+      }
+
+      // Create new student user
+      const newUser = {
+        id: regId,
+        password: regPassword,
+        role: 'pelajar',
+        name: regName,
+        matrik: regId.toUpperCase(),
+        email: regEmail,
+        phone: '-',
+        status: 'Aktif',
+        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(regName)}&background=763ebd&color=fff`
+      };
+
+      users.push(newUser);
+      localStorage.setItem('esport_users', JSON.stringify(users));
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Pendaftaran Berjaya!',
+        text: 'Sila log masuk dengan ID Pengguna dan Kata Laluan anda.',
+        timer: 3000,
+        showConfirmButton: true
+      }).then(() => {
+        document.getElementById('registerForm').reset();
+        toggleLoginRegister(false);
+      });
+    });
+
+    // Clear login errors when typing
+    document.getElementById('userid').addEventListener('input', function() {
+      document.getElementById('login-error-alert').classList.add('hidden');
+      this.classList.remove('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+    });
+    document.getElementById('password').addEventListener('input', function() {
+      document.getElementById('login-error-alert').classList.add('hidden');
+      this.classList.remove('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+    });
+
+    // Login logic
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const useridInput = document.getElementById('userid');
+      const passwordInput = document.getElementById('password');
+      const userid = useridInput.value.trim();
+      const pass = passwordInput.value;
+
+      const users = JSON.parse(localStorage.getItem('esport_users')) || [];
+      const user = users.find(u => u.id === userid && u.password === pass);
+
+      const errorAlert = document.getElementById('login-error-alert');
+      const errorText = document.getElementById('login-error-text');
+
+      errorAlert.classList.add('hidden');
+      useridInput.classList.remove('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+      passwordInput.classList.remove('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+
+      if (user) {
+        if (user.status !== 'Aktif') {
+          errorText.innerText = 'Akaun anda telah dinyahaktifkan. Sila hubungi Admin.';
+          errorAlert.classList.remove('hidden');
+          useridInput.classList.add('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+          return;
+        }
+
+        currentUser = user;
+        localStorage.setItem('current_user', JSON.stringify(user));
+
+        // Log Login Action
+        const logs = JSON.parse(localStorage.getItem('esport_login_logs')) || [];
+        logs.unshift({
+          id: Date.now(),
+          user_id: user.id,
+          name: user.name,
+          role: user.role,
+          timestamp: new Date().toISOString()
+        });
+        localStorage.setItem('esport_login_logs', JSON.stringify(logs));
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Berjaya!',
+          text: `Selamat datang, ${user.name}`,
+          timer: 1500,
+          showConfirmButton: false
+        }).then(() => {
+          enterApplication();
+        });
+
+      } else {
+        errorText.innerText = 'ID Pengguna atau Kata Laluan Salah!';
+        errorAlert.classList.remove('hidden');
+        useridInput.classList.add('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+        passwordInput.classList.add('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+      }
+    });
+
+    function enterApplication() {
+      document.getElementById('screen-login').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      // Update Shell Profiles
+      document.getElementById('sidebar-name').innerText = currentUser.name;
+      document.getElementById('sidebar-avatar').src = currentUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=763ebd&color=fff`;
+      document.getElementById('sidebar-role').innerText = currentUser.role === 'admin' ? 'Staf Pentadbir' : 'Peminjam Aktif';
+
+      // Setup nav items depending on role
+      if (currentUser.role === 'admin') {
+        document.getElementById('nav-student').classList.add('hidden');
+        document.getElementById('nav-admin').classList.remove('hidden');
+        switchScreen('admin-dashboard');
+      } else {
+        document.getElementById('nav-student').classList.remove('hidden');
+        document.getElementById('nav-admin').classList.add('hidden');
+        switchScreen('student-dashboard');
+      }
+    }
+
+    // Routing Logic
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen-container').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+
+      // Update Nav active style
+      document.querySelectorAll('aside nav a').forEach(el => el.classList.remove('nav-active'));
+      const activeLink = document.getElementById(`link-${screenId}`);
+      if (activeLink) activeLink.classList.add('nav-active');
+
+      // Screen Load hooks
+      if (screenId === 'student-dashboard') loadStudentDashboard();
+      else if (screenId === 'booking-form') loadBookingForm();
+      else if (screenId === 'my-bookings') loadMyBookings();
+      else if (screenId === 'student-profile') loadStudentProfile();
+      else if (screenId === 'admin-dashboard') loadAdminDashboard();
+      else if (screenId === 'admin-bookings') {
+        resetAdminBookingsPage();
+        if (document.getElementById('admin-booking-date-filter')) {
+          document.getElementById('admin-booking-date-filter').value = '';
+        }
+        if (document.getElementById('admin-booking-filter')) {
+          document.getElementById('admin-booking-filter').value = 'All';
+        }
+        loadAdminBookings();
+      }
+      else if (screenId === 'admin-equipment') loadAdminEquipment();
+      else if (screenId === 'admin-users') loadAdminUsers();
+      else if (screenId === 'admin-report') loadAdminReport();
+      else if (screenId === 'admin-profile') loadAdminProfile();
+    }
+
+    // ==================== SCREEN: STUDENT DASHBOARD CONTROLLERS ====================
+    function loadStudentDashboard() {
+      // Set name
+      document.querySelectorAll('.user-display-name').forEach(el => el.innerText = currentUser.name);
+
+      const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const userBookings = bookings.filter(b => b.user_id === currentUser.id);
+
+      document.getElementById('stat-student-total').innerText = userBookings.length;
+      document.getElementById('stat-student-pending').innerText = userBookings.filter(b => b.status === 'Pending').length;
+      document.getElementById('stat-student-approved').innerText = userBookings.filter(b => b.status === 'Approved').length;
+
+      // Load Venues
+      const venues = JSON.parse(localStorage.getItem('esport_venues')) || [];
+      const venuesGrid = document.getElementById('student-venues-grid');
+      venuesGrid.innerHTML = '';
+      venues.forEach(v => {
+        venuesGrid.innerHTML += `
+          <div class="border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 bg-white/50 dark:bg-slate-900/40 relative flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div>
+              <div class="flex justify-between items-start gap-2">
+                <h5 class="font-extrabold text-base text-slate-800 dark:text-white">${v.name}</h5>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 capitalize">${v.status}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i> ${v.location}</p>
+              <div class="mt-3 text-xs flex gap-4 text-slate-500">
+                <span><i class="fa-solid fa-users mr-1"></i> Kapasiti: ${v.capacity} orang</span>
+              </div>
+            </div>
+            <button onclick="bookItem('Venue', ${v.id})" class="mt-4 w-full py-2 bg-brand-500/10 text-brand-600 dark:text-brand-400 dark:bg-brand-950/20 hover:bg-brand-500 hover:text-white hover:shadow-sm font-bold text-xs rounded-lg transition-all">
+              Tempah Gelanggang
+            </button>
+          </div>
+        `;
+      });
+
+      // Load Equipment
+      const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+      const equipGrid = document.getElementById('student-equipment-grid');
+      equipGrid.innerHTML = '';
+      equipment.forEach(e => {
+        equipGrid.innerHTML += `
+          <div class="border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 bg-white/50 dark:bg-slate-900/40 relative flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div>
+              <div class="flex justify-between items-start gap-2">
+                <h5 class="font-extrabold text-base text-slate-800 dark:text-white">${e.name}</h5>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${e.status === 'Available' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-rose-50 text-rose-600'} capitalize">${e.status}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">Kondisi: <span class="font-bold text-slate-700 dark:text-slate-300">${e.condition}</span></p>
+              <div class="mt-3 text-xs flex gap-4 text-slate-500">
+                <span><i class="fa-solid fa-boxes-stacked mr-1"></i> Baki Stok: ${e.quantity} unit</span>
+              </div>
+            </div>
+            <button onclick="bookItem('Equipment', ${e.id})" ${e.quantity <= 0 ? 'disabled class="mt-4 w-full py-2 bg-slate-100 text-slate-400 cursor-not-allowed font-bold text-xs rounded-lg"' : 'class="mt-4 w-full py-2 bg-brand-500/10 text-brand-600 dark:text-brand-400 dark:bg-brand-950/20 hover:bg-brand-500 hover:text-white hover:shadow-sm font-bold text-xs rounded-lg transition-all"'} >
+              ${e.quantity <= 0 ? 'Habis Pinjam' : 'Pinjam Alatan'}
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    function bookItem(type, id) {
+      switchScreen('booking-form');
+      const typeVenues = document.querySelector(`input[name="booking_type"][value="${type}"]`);
+      if (typeVenues) {
+        typeVenues.checked = true;
+        toggleBookingSelects(type);
+      }
+      if (type === 'Venue') {
+        document.getElementById('booking-venue-id').value = id;
+      } else {
+        document.getElementById('booking-equipment-id').value = id;
+      }
+    }
+
+    // ==================== SCREEN: BOOKING FORM CONTROLLERS ====================
+    let bookingCalendarInstance = null;
+
+    function loadBookingForm() {
+      // Populates dropdown lists
+      const venues = JSON.parse(localStorage.getItem('esport_venues')) || [];
+      const venueSelect = document.getElementById('booking-venue-id');
+      venueSelect.innerHTML = '';
+      venues.forEach(v => {
+        venueSelect.innerHTML += `<option value="${v.id}">${v.name} (${v.location})</option>`;
+      });
+
+      const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+      const equipSelect = document.getElementById('booking-equipment-id');
+      equipSelect.innerHTML = '';
+      equipment.forEach(e => {
+        equipSelect.innerHTML += `<option value="${e.id}">${e.name} (Baki: ${e.quantity})</option>`;
+      });
+
+      toggleBookingSelects('Venue');
+    }
+
+    function toggleBookingSelects(type) {
+      if (type === 'Venue') {
+        document.getElementById('booking-item-venue-wrapper').classList.remove('hidden');
+        document.getElementById('booking-item-equipment-wrapper').classList.add('hidden');
+        document.getElementById('booking-qty-label').innerText = 'Jumlah Peserta';
+      } else {
+        document.getElementById('booking-item-venue-wrapper').classList.add('hidden');
+        document.getElementById('booking-item-equipment-wrapper').classList.remove('hidden');
+        document.getElementById('booking-qty-label').innerText = 'Kuantiti Alatan';
+      }
+      updateItemLabel();
+    }
+
+    function updateItemLabel() {
+      const type = document.querySelector('input[name="booking_type"]:checked').value;
+      const selectId = type === 'Venue' ? 'booking-venue-id' : 'booking-equipment-id';
+      const selectEl = document.getElementById(selectId);
+      if (selectEl && selectEl.value) {
+        const itemName = selectEl.options[selectEl.selectedIndex].text;
+        document.getElementById('item-selection-hint').innerText = `Sedia disemak: ${itemName}`;
+      } else {
+        document.getElementById('item-selection-hint').innerText = 'Sila pilih item terlebih dahulu';
+      }
+
+      // If modal calendar is currently visible, refresh it dynamically
+      const modal = document.getElementById('spaCalendarModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        initBookingCalendar();
+      }
+    }
+
+    function openCalendarModal() {
+      const modal = document.getElementById('spaCalendarModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        setTimeout(initBookingCalendar, 100);
+      }
+    }
+
+    function closeCalendarModal() {
+      const modal = document.getElementById('spaCalendarModal');
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function initBookingCalendar() {
+      const calendarEl = document.getElementById('booking-calendar');
+      if (!calendarEl) return;
+
+      const type = document.querySelector('input[name="booking_type"]:checked').value;
+      const selectId = type === 'Venue' ? 'booking-venue-id' : 'booking-equipment-id';
+      const selectEl = document.getElementById(selectId);
+      if (!selectEl || !selectEl.value) {
+        document.getElementById('calendar-modal-filter-display').innerText = 'Sila pilih item';
+        return;
+      }
+
+      const itemId = parseInt(selectEl.value);
+      const itemName = selectEl.options[selectEl.selectedIndex].text;
+      document.getElementById('calendar-modal-filter-display').innerText = itemName;
+
+      if (bookingCalendarInstance) {
+        bookingCalendarInstance.destroy();
+      }
+
+      bookingCalendarInstance = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'timeGridWeek',
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: 'timeGridWeek,timeGridDay'
+        },
+        slotMinTime: '08:00:00',
+        slotMaxTime: '23:00:00',
+        allDaySlot: false,
+        locale: 'ms',
+        height: 'auto',
+        events: getBookingCalendarEvents(type, itemId)
+      });
+
+      bookingCalendarInstance.render();
+    }
+
+    function getBookingCalendarEvents(filterType, filterItemId) {
+      const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const venues = JSON.parse(localStorage.getItem('esport_venues')) || [];
+      const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+
+      return bookings
+        .filter(b => b.status === 'Approved' && b.booking_type === filterType && b.item_id === filterItemId)
+        .map(b => {
+          let name = 'Item';
+          if (b.booking_type === 'Venue') {
+            const v = venues.find(x => x.id === b.item_id);
+            if (v) name = v.name;
+          } else {
+            const e = equipment.find(x => x.id === b.item_id);
+            if (e) name = e.name;
+          }
+
+          return {
+            id: b.id,
+            title: `Ditempah (${b.booking_type === 'Venue' ? b.participants + ' orang' : b.quantity + ' unit'})`,
+            start: b.start_date,
+            end: b.end_date,
+            backgroundColor: '#763ebd',
+            borderColor: '#6d28d9',
+            allDay: false
+          };
+        });
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const type = document.querySelector('input[name="booking_type"]:checked').value;
+      const itemId = parseInt(type === 'Venue' ? document.getElementById('booking-venue-id').value : document.getElementById('booking-equipment-id').value);
+      const start = document.getElementById('booking-start').value;
+      const end = document.getElementById('booking-end').value;
+      const qty = parseInt(document.getElementById('booking-qty').value);
+      const purpose = document.getElementById('booking-purpose').value;
+
+      if (new Date(start) >= new Date(end)) {
+        Swal.fire({ icon: 'error', title: 'Ralat Tarikh!', text: 'Tarikh tamat mestilah selepas tarikh mula tempahan.' });
+        return;
+      }
+
+      // Check equipment inventory quantity
+      if (type === 'Equipment') {
+        const inventory = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+        const item = inventory.find(i => i.id === itemId);
+        if (item && item.quantity < qty) {
+          Swal.fire({ icon: 'error', title: 'Stok Tidak Mencukupi!', text: `Kuantiti yang dipinjam melebihi stok sedia ada (${item.quantity} unit).` });
+          return;
+        }
+      }
+
+      const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const newBooking = {
+        id: Date.now(),
+        user_id: currentUser.id,
+        booking_type: type,
+        item_id: itemId,
+        start_date: start,
+        end_date: end,
+        purpose: purpose,
+        quantity: type === 'Equipment' ? qty : 1,
+        participants: type === 'Venue' ? qty : 0,
+        status: 'Pending',
+        remarks: '',
+        created_at: new Date().toISOString()
+      };
+
+      bookings.unshift(newBooking);
+      localStorage.setItem('esport_bookings', JSON.stringify(bookings));
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Tempahan Dihantar!',
+        text: 'Permohonan anda sedang diproses dan menunggu kelulusan Pentadbir.',
+        showConfirmButton: true
+      }).then(() => {
+        document.getElementById('bookingForm').reset();
+        switchScreen('my-bookings');
+      });
+    });
+
+    // ==================== SCREEN: MY BOOKINGS ====================
+    function loadMyBookings() {
+      const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const venues = JSON.parse(localStorage.getItem('esport_venues')) || [];
+      const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+
+      const userBookings = bookings.filter(b => b.user_id === currentUser.id);
+      const tableBody = document.getElementById('my-bookings-table-body');
+      tableBody.innerHTML = '';
+
+      if (userBookings.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="px-6 py-8 text-center text-slate-400 dark:text-slate-500">
+              <i class="fa-solid fa-calendar-xmark text-4xl mb-2 block"></i> Tiada rekod tempahan aktif ditemui.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      userBookings.forEach(b => {
+        let itemName = 'Item Tidak Ditemui';
+        if (b.booking_type === 'Venue') {
+          const v = venues.find(x => x.id === b.item_id);
+          if (v) itemName = v.name;
+        } else {
+          const e = equipment.find(x => x.id === b.item_id);
+          if (e) itemName = e.name;
+        }
+
+        let statusClass = 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400';
+        if (b.status === 'Approved') statusClass = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400';
+        else if (b.status === 'Rejected') statusClass = 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-400';
+
+        const fmtDate = `${new Date(b.start_date).toLocaleDateString('ms-MY')} (${new Date(b.start_date).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })})`;
+
+        tableBody.innerHTML += `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/30 transition-colors">
+            <td class="px-6 py-4 font-bold text-slate-900 dark:text-white">${itemName}</td>
+            <td class="px-6 py-4 font-semibold text-xs text-slate-400">${b.booking_type === 'Venue' ? 'Gelanggang' : 'Alatan'}</td>
+            <td class="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-400">${fmtDate}</td>
+            <td class="px-6 py-4 font-medium">${b.booking_type === 'Venue' ? b.participants + ' Orang' : b.quantity + ' Unit'}</td>
+            <td class="px-6 py-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-black tracking-wide ${statusClass}">${b.status}</span>
+            </td>
+            <td class="px-6 py-4 text-xs font-medium text-slate-500 dark:text-slate-400 italic">${b.remarks || '-'}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // ==================== SCREEN: PROFILES ====================
+    function loadStudentProfile() {
+      document.getElementById('profile-pic').src = currentUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=763ebd&color=fff`;
+      document.getElementById('profile-display-name').innerText = currentUser.name;
+      document.getElementById('profile-name').value = currentUser.name;
+      document.getElementById('profile-email').value = currentUser.email;
+      document.getElementById('profile-matrix').value = currentUser.matrik || '';
+      document.getElementById('profile-phone').value = currentUser.phone || '';
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const users = JSON.parse(localStorage.getItem('esport_users')) || [];
+      const updatedUser = {
+        ...currentUser,
+        name: document.getElementById('profile-name').value,
+        email: document.getElementById('profile-email').value,
+        matrik: document.getElementById('profile-matrix').value,
+        phone: document.getElementById('profile-phone').value
+      };
+
+      const idx = users.findIndex(u => u.id === currentUser.id);
+      if (idx !== -1) {
+        users[idx] = updatedUser;
+        localStorage.setItem('esport_users', JSON.stringify(users));
+        currentUser = updatedUser;
+        localStorage.setItem('current_user', JSON.stringify(updatedUser));
+
+        // Update layout shell header details
+        document.getElementById('sidebar-name').innerText = currentUser.name;
+
+        Swal.fire({ icon: 'success', title: 'Berjaya!', text: 'Profil anda berjaya dikemas kini!' });
+      }
+    });
+
+    function loadAdminProfile() {
+      document.getElementById('admin-profile-pic').src = currentUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=4f46e5&color=fff`;
+      document.getElementById('admin-profile-display-name').innerText = currentUser.name;
+      document.getElementById('admin-profile-name').value = currentUser.name;
+      document.getElementById('admin-profile-email').value = currentUser.email;
+      document.getElementById('admin-profile-matrix').value = currentUser.matrik || '';
+      document.getElementById('admin-profile-phone').value = currentUser.phone || '';
+    }
+
+    document.getElementById('adminProfileForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const users = JSON.parse(localStorage.getItem('esport_users')) || [];
+      const updatedUser = {
+        ...currentUser,
+        name: document.getElementById('admin-profile-name').value,
+        email: document.getElementById('admin-profile-email').value,
+        matrik: document.getElementById('admin-profile-matrix').value,
+        phone: document.getElementById('admin-profile-phone').value
+      };
+
+      const idx = users.findIndex(u => u.id === currentUser.id);
+      if (idx !== -1) {
+        users[idx] = updatedUser;
+        localStorage.setItem('esport_users', JSON.stringify(users));
+        currentUser = updatedUser;
+        localStorage.setItem('current_user', JSON.stringify(updatedUser));
+
+        // Update layout shell
+        document.getElementById('sidebar-name').innerText = currentUser.name;
+
+        Swal.fire({ icon: 'success', title: 'Berjaya!', text: 'Profil Staf Pentadbir berjaya disimpan!' });
+      }
+    });
+
+    async function changeAvatarPrompt() {
+      const { value: url } = await Swal.fire({
+        title: 'Masukkan URL Gambar Avatar',
+        input: 'url',
+        inputPlaceholder: 'Sila tampal pautan gambar URL (contoh: Unsplash)',
+        showCancelButton: true
+      });
+
+      if (url) {
+        const users = JSON.parse(localStorage.getItem('esport_users')) || [];
+        const updatedUser = { ...currentUser, avatar: url };
+
+        const idx = users.findIndex(u => u.id === currentUser.id);
+        if (idx !== -1) {
+          users[idx] = updatedUser;
+          localStorage.setItem('esport_users', JSON.stringify(users));
+          currentUser = updatedUser;
+          localStorage.setItem('current_user', JSON.stringify(updatedUser));
+
+          document.getElementById('sidebar-avatar').src = url;
+          if (currentUser.role === 'admin') {
+            document.getElementById('admin-profile-pic').src = url;
+          } else {
+            document.getElementById('profile-pic').src = url;
+          }
+
+          Swal.fire('Berjaya!', 'Gambar profil anda telah ditukar.', 'success');
+        }
+      }
+    }
+
+    // ==================== SCREEN: ADMIN DASHBOARD & CHARTS ====================
+    function loadAdminDashboard() {
+      const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const venues = JSON.parse(localStorage.getItem('esport_venues')) || [];
+      const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+
+      document.getElementById('admin-stat-total').innerText = bookings.length;
+      document.getElementById('admin-stat-pending').innerText = bookings.filter(b => b.status === 'Pending').length;
+      document.getElementById('admin-stat-venues').innerText = venues.length;
+      document.getElementById('admin-stat-equipment').innerText = equipment.length;
+
+      // Populate dashboard table
+      const dTableBody = document.getElementById('admin-dashboard-bookings-table');
+      dTableBody.innerHTML = '';
+
+      const pendingBookings = bookings.filter(b => b.status === 'Pending').slice(0, 5);
+
+      if (pendingBookings.length === 0) {
+        dTableBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="px-5 py-6 text-center text-slate-400">
+              <i class="fa-solid fa-circle-check text-3xl mb-1.5 block text-emerald-400 animate-pulse"></i> Semua tempahan terkini telah diproses!
+            </td>
+          </tr>
+        `;
+      } else {
+        pendingBookings.forEach(b => {
+          let itemName = 'Item Tidak Ditemui';
+          if (b.booking_type === 'Venue') {
+            const v = venues.find(x => x.id === b.item_id);
+            if (v) itemName = v.name;
+          } else {
+            const e = equipment.find(x => x.id === b.item_id);
+            if (e) itemName = e.name;
+          }
+
+          const fmtDate = `${new Date(b.start_date).toLocaleDateString('ms-MY')} ${new Date(b.start_date).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })}`;
+
+          dTableBody.innerHTML += `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/30 transition-colors">
+              <td class="px-5 py-3 font-semibold text-slate-700 dark:text-slate-300">${b.user_id}</td>
+              <td class="px-5 py-3 font-bold text-slate-900 dark:text-white">
+                ${itemName} <span class="text-[9px] font-semibold tracking-wider text-slate-400 block">${b.booking_type === 'Venue' ? 'GELANGGANG' : 'ALATAN'}</span>
+              </td>
+              <td class="px-5 py-3 text-xs font-semibold text-slate-500">${fmtDate}</td>
+              <td class="px-5 py-3 font-medium">${b.booking_type === 'Venue' ? b.participants + ' Orang' : b.quantity + ' Unit'}</td>
+              <td class="px-5 py-3">
+                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-600 text-[10px] font-extrabold uppercase tracking-wide">Pending</span>
+              </td>
+              <td class="px-5 py-3 text-right space-x-1 whitespace-nowrap">
+                <button onclick="processBooking(${b.id}, 'Approved')" class="py-1 px-3 bg-emerald-500 text-white font-bold text-[11px] rounded-lg shadow-sm hover:bg-emerald-600 transition-colors">Lulus</button>
+                <button onclick="processBooking(${b.id}, 'Rejected')" class="py-1 px-3 bg-rose-500 text-white font-bold text-[11px] rounded-lg shadow-sm hover:bg-rose-600 transition-colors">Tolak</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      // Initialize Charts
+      initDashboardCharts(bookings);
+    }
+
+    function initDashboardCharts(bookings) {
+      const typeVenueCount = bookings.filter(b => b.booking_type === 'Venue').length;
+      const typeEquipCount = bookings.filter(b => b.booking_type === 'Equipment').length;
+
+      // Types Doughnut Chart
+      if (chartTypesInstance) chartTypesInstance.destroy();
+      const ctxTypes = document.getElementById('chart-types').getContext('2d');
+      chartTypesInstance = new Chart(ctxTypes, {
+        type: 'doughnut',
+        data: {
+          labels: ['Gelanggang (Venue)', 'Alatan Sukan (Equipment)'],
+          datasets: [{
+            data: [typeVenueCount, typeEquipCount],
+            backgroundColor: ['#763ebd', '#0dcaf0'],
+            borderWidth: 2,
+            borderColor: document.documentElement.classList.contains('dark') ? '#0b0f19' : '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: document.documentElement.classList.contains('dark') ? '#94a3b8' : '#64748b',
+                font: { family: 'Outfit', weight: 'bold', size: 11 }
+              }
+            }
+          }
+        }
+      });
+
+      // Monthly Bar Chart
+      if (chartMonthlyInstance) chartMonthlyInstance.destroy();
+      const ctxMonthly = document.getElementById('chart-monthly').getContext('2d');
+      chartMonthlyInstance = new Chart(ctxMonthly, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun'],
+          datasets: [{
+            label: 'Bilangan Tempahan Sukan',
+            data: [5, 12, 8, 15, bookings.length, 0],
+            backgroundColor: 'rgba(118, 62, 189, 0.85)',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: document.documentElement.classList.contains('dark') ? '#64748b' : '#94a3b8' }
+            },
+            y: {
+              grid: { color: document.documentElement.classList.contains('dark') ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' },
+              ticks: { color: document.documentElement.classList.contains('dark') ? '#64748b' : '#94a3b8', stepSize: 5 }
+            }
+          }
+        }
+      });
+    }
+
+    async function processBooking(bookingId, status) {
+      const { value: remarks } = await Swal.fire({
+        title: status === 'Approved' ? 'Luluskan Permohonan' : 'Tolak Permohonan',
+        input: 'text',
+        inputLabel: 'Masukkan Catatan / Ulasan Pentadbir',
+        inputPlaceholder: status === 'Approved' ? 'Contoh: Lulus, sila ambil kunci di pejabat sukan.' : 'Contoh: Harap maaf, gelanggang ditutup untuk penyelenggaraan.',
+        showCancelButton: true
+      });
+
+      if (remarks !== undefined) {
+        const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+        const idx = bookings.findIndex(b => b.id === bookingId);
+        if (idx !== -1) {
+          bookings[idx].status = status;
+          bookings[idx].remarks = remarks;
+
+          // If equipment is approved, decrease the inventory quantity
+          if (status === 'Approved' && bookings[idx].booking_type === 'Equipment') {
+            const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+            const equipIdx = equipment.findIndex(e => e.id === bookings[idx].item_id);
+            if (equipIdx !== -1) {
+              equipment[equipIdx].quantity = Math.max(0, equipment[equipIdx].quantity - bookings[idx].quantity);
+              localStorage.setItem('esport_equipment', JSON.stringify(equipment));
+            }
+          }
+
+          localStorage.setItem('esport_bookings', JSON.stringify(bookings));
+
+          Swal.fire({
+            icon: 'success',
+            title: 'Berjaya Diubah!',
+            text: `Tempahan peminjam telah status ${status === 'Approved' ? 'DILULUSKAN' : 'DITOLAK'}.`,
+            timer: 1500,
+            showConfirmButton: false
+          }).then(() => {
+            // Reload whichever screen is active
+            if (!document.getElementById('screen-admin-dashboard').classList.contains('hidden')) {
+              loadAdminDashboard();
+            } else {
+              loadAdminBookings();
+            }
+          });
+        }
+      }
+    }
+
+    // ==================== SCREEN: ADMIN BOOKINGS CONTROLLERS ====================
+    let adminBookingsCurrentPage = 1;
+    const adminBookingsPageSize = 8;
+
+    window.resetAdminBookingsPage = function() {
+      adminBookingsCurrentPage = 1;
+    };
+
+    window.clearAdminBookingDateFilter = function() {
+      const dateFilterInput = document.getElementById('admin-booking-date-filter');
+      if (dateFilterInput) dateFilterInput.value = '';
+      resetAdminBookingsPage();
+      loadAdminBookings();
+    };
+
+    window.changeAdminBookingsPage = function(direction) {
+      adminBookingsCurrentPage += direction;
+      loadAdminBookings();
+    };
+
+    function loadAdminBookings() {
+      const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const venues = JSON.parse(localStorage.getItem('esport_venues')) || [];
+      const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+      const filter = document.getElementById('admin-booking-filter').value;
+      const dateFilter = document.getElementById('admin-booking-date-filter').value;
+
+      // Filter by status first
+      let filteredBookings = filter === 'All' ? bookings : bookings.filter(b => b.status === filter);
+
+      // Filter by date if selected
+      if (dateFilter) {
+        filteredBookings = filteredBookings.filter(b => {
+          if (!b.start_date) return false;
+          const bDate = b.start_date.split('T')[0];
+          return bDate === dateFilter;
+        });
+      }
+
+      const tableBody = document.getElementById('admin-bookings-table-body');
+      tableBody.innerHTML = '';
+
+      const totalItems = filteredBookings.length;
+      const totalPages = Math.ceil(totalItems / adminBookingsPageSize) || 1;
+
+      if (adminBookingsCurrentPage > totalPages) {
+        adminBookingsCurrentPage = totalPages;
+      }
+
+      const startIndex = (adminBookingsCurrentPage - 1) * adminBookingsPageSize;
+      const endIndex = Math.min(startIndex + adminBookingsPageSize, totalItems);
+      const paginatedBookings = filteredBookings.slice(startIndex, endIndex);
+
+      // Update Pagination UI elements
+      document.getElementById('admin-bookings-page-start').innerText = totalItems === 0 ? 0 : startIndex + 1;
+      document.getElementById('admin-bookings-page-end').innerText = endIndex;
+      document.getElementById('admin-bookings-total-count').innerText = totalItems;
+      document.getElementById('admin-bookings-page-number').innerText = `Halaman ${adminBookingsCurrentPage} / ${totalPages}`;
+
+      document.getElementById('admin-bookings-prev-btn').disabled = adminBookingsCurrentPage === 1;
+      document.getElementById('admin-bookings-next-btn').disabled = adminBookingsCurrentPage === totalPages;
+
+      if (totalItems === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-6 py-8 text-center text-slate-400">
+              <i class="fa-solid fa-receipt text-4xl mb-2 block"></i> Tiada rekod tempahan ditemui bagi kategori tapis ini.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      paginatedBookings.forEach(b => {
+        let itemName = 'Item Tidak Ditemui';
+        if (b.booking_type === 'Venue') {
+          const v = venues.find(x => x.id === b.item_id);
+          if (v) itemName = v.name;
+        } else {
+          const e = equipment.find(x => x.id === b.item_id);
+          if (e) itemName = e.name;
+        }
+
+        let statusClass = 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400';
+        if (b.status === 'Approved') statusClass = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400';
+        else if (b.status === 'Rejected') statusClass = 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-400';
+
+        const fmtDate = `${new Date(b.start_date).toLocaleDateString('ms-MY')} ${new Date(b.start_date).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })}`;
+
+        let actionButtons = b.status === 'Pending' ? `
+          <button onclick="processBooking(${b.id}, 'Approved')" class="py-1 px-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-lg transition-colors shadow-sm">Lulus</button>
+          <button onclick="processBooking(${b.id}, 'Rejected')" class="py-1 px-3 bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs rounded-lg transition-colors shadow-sm">Tolak</button>
+        ` : `<span class="text-xs text-slate-400 font-semibold italic">Selesai</span>`;
+
+        tableBody.innerHTML += `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/30 transition-colors">
+            <td class="px-6 py-4 font-bold text-slate-800 dark:text-white">${b.user_id}</td>
+            <td class="px-6 py-4 font-bold text-slate-900 dark:text-white">
+              ${itemName} <span class="text-[9px] font-semibold text-slate-400 block">${b.booking_type === 'Venue' ? 'GELANGGANG' : 'ALATAN'}</span>
+            </td>
+            <td class="px-6 py-4 text-xs font-semibold text-slate-500">${fmtDate}</td>
+            <td class="px-6 py-4 font-medium">${b.booking_type === 'Venue' ? b.participants + ' Orang' : b.quantity + ' Unit'}</td>
+            <td class="px-6 py-4 text-xs font-medium text-slate-500 truncate max-w-xs">${b.purpose}</td>
+            <td class="px-6 py-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide ${statusClass}">${b.status}</span>
+            </td>
+            <td class="px-6 py-4 text-right space-x-1 whitespace-nowrap">
+              ${actionButtons}
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    // ==================== SCREEN: ADMIN EQUIPMENT ====================
+    function loadAdminEquipment() {
+      const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+      const tableBody = document.getElementById('admin-equipment-table-body');
+      tableBody.innerHTML = '';
+
+      equipment.forEach(e => {
+        const statusClass = e.status === 'Available' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+
+        tableBody.innerHTML += `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/30 transition-colors">
+            <td class="px-6 py-4 font-extrabold text-slate-950 dark:text-white">${e.name}</td>
+            <td class="px-6 py-4 font-bold text-slate-600 dark:text-slate-300">${e.quantity} unit</td>
+            <td class="px-6 py-4 font-medium text-slate-500">${e.condition}</td>
+            <td class="px-6 py-4">
+              <span class="px-2.5 py-1 rounded text-xs font-bold ${statusClass}">${e.status}</span>
+            </td>
+            <td class="px-6 py-4 text-right space-x-1 whitespace-nowrap">
+              <button onclick="editEquipmentPrompt(${e.id})" class="py-1 px-3 bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs rounded-lg transition-colors"><i class="fa-solid fa-edit"></i> Edit</button>
+              <button onclick="deleteEquipment(${e.id})" class="py-1 px-3 bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs rounded-lg transition-colors"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    async function openAddEquipmentModal() {
+      const { value: formValues } = await Swal.fire({
+        title: 'Tambah Alatan Sukan Baru',
+        html: `
+          <div class="text-left space-y-3 p-2">
+            <div>
+              <label class="block text-xs font-bold mb-1">Nama Alatan</label>
+              <input id="swal-input-name" class="w-full border p-2 rounded text-sm focus:outline-brand-500" placeholder="Contoh: Ping Pong Ball">
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Kuantiti Stok</label>
+              <input id="swal-input-qty" type="number" min="1" class="w-full border p-2 rounded text-sm focus:outline-brand-500" value="10">
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Kondisi Alatan</label>
+              <select id="swal-input-condition" class="w-full border p-2 rounded text-sm focus:outline-brand-500">
+                <option value="Good">Baik / Sempurna (Good)</option>
+                <option value="Needs Maintenance">Kurang Memuaskan</option>
+              </select>
+            </div>
+          </div>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan Rekod',
+        preConfirm: () => {
+          return {
+            name: document.getElementById('swal-input-name').value.trim(),
+            qty: parseInt(document.getElementById('swal-input-qty').value),
+            condition: document.getElementById('swal-input-condition').value
+          }
+        }
+      });
+
+      if (formValues) {
+        if (!formValues.name) {
+          Swal.fire({ icon: 'error', text: 'Nama peralatan tidak boleh dibiarkan kosong!' });
+          return;
+        }
+
+        const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+        const newEquip = {
+          id: Date.now(),
+          name: formValues.name,
+          quantity: formValues.qty,
+          condition: formValues.condition,
+          status: 'Available'
+        };
+
+        equipment.push(newEquip);
+        localStorage.setItem('esport_equipment', JSON.stringify(equipment));
+
+        Swal.fire('Berjaya!', 'Inventori peralatan sukan telah dikemas kini.', 'success').then(() => {
+          loadAdminEquipment();
+        });
+      }
+    }
+
+    async function editEquipmentPrompt(id) {
+      const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+      const item = equipment.find(e => e.id === id);
+      if (!item) return;
+
+      const { value: formValues } = await Swal.fire({
+        title: 'Kemaskini Peralatan Sukan',
+        html: `
+          <div class="text-left space-y-3 p-2">
+            <div>
+              <label class="block text-xs font-bold mb-1">Nama Alatan</label>
+              <input id="swal-edit-name" class="w-full border p-2 rounded text-sm focus:outline-brand-500" value="${item.name}">
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Kuantiti Stok</label>
+              <input id="swal-edit-qty" type="number" min="0" class="w-full border p-2 rounded text-sm focus:outline-brand-500" value="${item.quantity}">
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Kondisi Alatan</label>
+              <select id="swal-edit-condition" class="w-full border p-2 rounded text-sm focus:outline-brand-500">
+                <option value="Good" ${item.condition === 'Good' ? 'selected' : ''}>Baik / Sempurna (Good)</option>
+                <option value="Needs Maintenance" ${item.condition === 'Needs Maintenance' ? 'selected' : ''}>Kurang Memuaskan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Status Ketersediaan</label>
+              <select id="swal-edit-status" class="w-full border p-2 rounded text-sm focus:outline-brand-500">
+                <option value="Available" ${item.status === 'Available' ? 'selected' : ''}>Tersedia (Available)</option>
+                <option value="Unavailable" ${item.status === 'Unavailable' ? 'selected' : ''}>Tidak Tersedia (Unavailable)</option>
+              </select>
+            </div>
+          </div>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Kemaskini Rekod',
+        preConfirm: () => {
+          return {
+            name: document.getElementById('swal-edit-name').value.trim(),
+            qty: parseInt(document.getElementById('swal-edit-qty').value),
+            condition: document.getElementById('swal-edit-condition').value,
+            status: document.getElementById('swal-edit-status').value
+          }
+        }
+      });
+
+      if (formValues) {
+        if (!formValues.name) {
+          Swal.fire({ icon: 'error', text: 'Nama peralatan tidak boleh dibiarkan kosong!' });
+          return;
+        }
+
+        const idx = equipment.findIndex(e => e.id === id);
+        if (idx !== -1) {
+          equipment[idx] = {
+            ...item,
+            name: formValues.name,
+            quantity: formValues.qty,
+            condition: formValues.condition,
+            status: formValues.status
+          };
+          localStorage.setItem('esport_equipment', JSON.stringify(equipment));
+
+          Swal.fire('Berjaya!', 'Maklumat alatan sukan telah dikemaskini.', 'success').then(() => {
+            loadAdminEquipment();
+          });
+        }
+      }
+    }
+
+    function deleteEquipment(id) {
+      Swal.fire({
+        title: 'Anda Pasti?',
+        text: "Peralatan ini akan dihapuskan secara kekal dari inventori!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya, Hapus Rekod!'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+          const filtered = equipment.filter(e => e.id !== id);
+          localStorage.setItem('esport_equipment', JSON.stringify(filtered));
+
+          Swal.fire('Dihapuskan!', 'Rekod peralatan sukan telah dibuang.', 'success').then(() => {
+            loadAdminEquipment();
+          });
+        }
+      });
+    }
+
+    // ==================== SCREEN: ADMIN USERS & LOGS ====================
+    function loadAdminUsers() {
+      const users = JSON.parse(localStorage.getItem('esport_users')) || [];
+      const tableBody = document.getElementById('admin-users-table-body');
+      tableBody.innerHTML = '';
+
+      users.forEach(u => {
+        const roleClass = u.role === 'admin' ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400' : 'bg-purple-50 text-purple-600 dark:bg-purple-950/40 dark:text-purple-400';
+        const statusClass = u.status === 'Aktif' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400';
+
+        tableBody.innerHTML += `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/10 border-b border-slate-100 dark:border-slate-800/80">
+            <td class="py-3 px-4 flex items-center gap-2">
+              <img src="${u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=763ebd&color=fff`}" class="w-8 h-8 rounded-full object-cover" />
+              <div class="overflow-hidden">
+                <span class="font-bold text-slate-800 dark:text-white block truncate">${u.name}</span>
+                <span class="text-[10px] text-slate-400 font-mono">ID: ${u.id}</span>
+              </div>
+            </td>
+            <td class="py-3 px-2 font-semibold text-slate-500 dark:text-slate-400">${u.matrik || '-'}</td>
+            <td class="py-3 px-2 text-xs text-slate-500 dark:text-slate-400 truncate max-w-[120px]" title="${u.email}">${u.email}</td>
+            <td class="py-3 px-2 text-xs">
+              <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${roleClass}">${u.role}</span>
+            </td>
+            <td class="py-3 px-2 text-xs">
+              <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${statusClass}">${u.status || 'Aktif'}</span>
+            </td>
+            <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+              <button onclick="editUserPrompt('${u.id}')" class="py-1 px-2.5 bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs rounded-lg transition-colors"><i class="fa-solid fa-edit"></i> Edit</button>
+              <button onclick="deleteUser('${u.id}')" class="py-1 px-2.5 bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs rounded-lg transition-colors"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      // Load Login Logs
+      const logs = JSON.parse(localStorage.getItem('esport_login_logs')) || [];
+      const logsWrapper = document.getElementById('admin-login-logs-wrapper');
+      logsWrapper.innerHTML = '';
+
+      if (logs.length === 0) {
+        logsWrapper.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tiada rekod log masuk ditemui.</p>`;
+        return;
+      }
+
+      logs.forEach(l => {
+        const timeFmt = `${new Date(l.timestamp).toLocaleDateString('ms-MY')} ${new Date(l.timestamp).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })}`;
+
+        logsWrapper.innerHTML += `
+          <div class="p-2.5 rounded-lg border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30 flex items-start gap-2.5 text-xs">
+            <div class="text-brand-500 shrink-0 mt-0.5"><i class="fa-solid fa-right-to-bracket"></i></div>
+            <div class="overflow-hidden">
+              <p class="font-bold text-slate-800 dark:text-white truncate">${l.name}</p>
+              <span class="block text-[10px] text-slate-400 mt-0.5">${l.role.toUpperCase()} &bull; ID: ${l.user_id}</span>
+              <span class="block text-[9px] text-slate-400 mt-1 font-semibold">${timeFmt}</span>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // Admin Add/Edit/Delete User Helpers
+    async function openAddUserModal() {
+      const { value: formValues } = await Swal.fire({
+        title: 'Tambah Pengguna Baru',
+        html: `
+          <div class="text-left space-y-3 p-2">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">ID Log Masuk</label>
+                <input id="swal-user-id" class="w-full border p-2 rounded text-sm focus:outline-brand-500" placeholder="Contoh: S60000">
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Kata Laluan</label>
+                <input id="swal-user-password" type="password" class="w-full border p-2 rounded text-sm focus:outline-brand-500" placeholder="Minima 6 aksara">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Nama Penuh</label>
+              <input id="swal-user-name" class="w-full border p-2 rounded text-sm focus:outline-brand-500" placeholder="Contoh: Muhammad Ali">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">Peranan</label>
+                <select id="swal-user-role" class="w-full border p-2 rounded text-sm focus:outline-brand-500">
+                  <option value="pelajar">Pelajar</option>
+                  <option value="admin">Admin / Pentadbir</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">No Matrik / Staf ID</label>
+                <input id="swal-user-matrik" class="w-full border p-2 rounded text-sm focus:outline-brand-500" placeholder="Contoh: S60000">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">E-mel</label>
+                <input id="swal-user-email" type="email" class="w-full border p-2 rounded text-sm focus:outline-brand-500" placeholder="ali@umt.edu.my">
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Status Akaun</label>
+                <select id="swal-user-status" class="w-full border p-2 rounded text-sm focus:outline-brand-500">
+                  <option value="Aktif">Aktif</option>
+                  <option value="Tidak Aktif">Tidak Aktif</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan Pengguna',
+        preConfirm: () => {
+          return {
+            id: document.getElementById('swal-user-id').value.trim().toLowerCase(),
+            password: document.getElementById('swal-user-password').value,
+            name: document.getElementById('swal-user-name').value.trim(),
+            role: document.getElementById('swal-user-role').value,
+            matrik: document.getElementById('swal-user-matrik').value.trim(),
+            email: document.getElementById('swal-user-email').value.trim(),
+            status: document.getElementById('swal-user-status').value
+          }
+        }
+      });
+
+      if (formValues) {
+        if (!formValues.id || !formValues.password || !formValues.name || !formValues.email) {
+          Swal.fire({ icon: 'error', text: 'Sila lengkapkan semua ruangan wajib (ID, Kata Laluan, Nama, E-mel)!' });
+          return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('esport_users')) || [];
+        if (users.find(u => u.id === formValues.id)) {
+          Swal.fire({ icon: 'error', text: 'ID Log Masuk ini telah wujud!' });
+          return;
+        }
+
+        const bgColor = formValues.role === 'admin' ? '4f46e5' : '763ebd';
+        const newUser = {
+          id: formValues.id,
+          password: formValues.password,
+          role: formValues.role,
+          name: formValues.name,
+          matrik: formValues.matrik || formValues.id.toUpperCase(),
+          email: formValues.email,
+          phone: '-',
+          status: formValues.status,
+          avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(formValues.name)}&background=${bgColor}&color=fff`
+        };
+
+        users.push(newUser);
+        localStorage.setItem('esport_users', JSON.stringify(users));
+
+        Swal.fire('Berjaya!', 'Pengguna baharu telah didaftarkan.', 'success').then(() => {
+          loadAdminUsers();
+        });
+      }
+    }
+
+    async function editUserPrompt(id) {
+      const users = JSON.parse(localStorage.getItem('esport_users')) || [];
+      const user = users.find(u => u.id === id);
+      if (!user) return;
+
+      const { value: formValues } = await Swal.fire({
+        title: 'Kemaskini Maklumat Pengguna',
+        html: `
+          <div class="text-left space-y-3 p-2">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">ID Log Masuk (Tidak boleh diubah)</label>
+                <input id="swal-edit-id" class="w-full border p-2 rounded text-sm bg-slate-150 cursor-not-allowed text-slate-500" value="${user.id}" disabled>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Kata Laluan Baru (Kosongkan jika tiada perubahan)</label>
+                <input id="swal-edit-password" type="password" class="w-full border p-2 rounded text-sm focus:outline-brand-500" placeholder="••••••••">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Nama Penuh</label>
+              <input id="swal-edit-name" class="w-full border p-2 rounded text-sm focus:outline-brand-500" value="${user.name}">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">Peranan</label>
+                <select id="swal-edit-role" class="w-full border p-2 rounded text-sm focus:outline-brand-500">
+                  <option value="pelajar" ${user.role === 'pelajar' ? 'selected' : ''}>Pelajar</option>
+                  <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin / Pentadbir</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">No Matrik / Staf ID</label>
+                <input id="swal-edit-matrik" class="w-full border p-2 rounded text-sm focus:outline-brand-500" value="${user.matrik || ''}">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">E-mel</label>
+                <input id="swal-edit-email" type="email" class="w-full border p-2 rounded text-sm focus:outline-brand-500" value="${user.email}">
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Status Akaun</label>
+                <select id="swal-edit-status" class="w-full border p-2 rounded text-sm focus:outline-brand-500">
+                  <option value="Aktif" ${user.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                  <option value="Tidak Aktif" ${user.status === 'Tidak Aktif' ? 'selected' : ''}>Tidak Aktif</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan Kemaskini',
+        preConfirm: () => {
+          return {
+            name: document.getElementById('swal-edit-name').value.trim(),
+            password: document.getElementById('swal-edit-password').value,
+            role: document.getElementById('swal-edit-role').value,
+            matrik: document.getElementById('swal-edit-matrik').value.trim(),
+            email: document.getElementById('swal-edit-email').value.trim(),
+            status: document.getElementById('swal-edit-status').value
+          }
+        }
+      });
+
+      if (formValues) {
+        if (!formValues.name || !formValues.email) {
+          Swal.fire({ icon: 'error', text: 'Nama Penuh dan E-mel wajib diisi!' });
+          return;
+        }
+
+        const idx = users.findIndex(u => u.id === id);
+        if (idx !== -1) {
+          users[idx].name = formValues.name;
+          users[idx].role = formValues.role;
+          users[idx].matrik = formValues.matrik || id.toUpperCase();
+          users[idx].email = formValues.email;
+          users[idx].status = formValues.status;
+
+          if (formValues.password) {
+            users[idx].password = formValues.password;
+          }
+
+          const bgColor = formValues.role === 'admin' ? '4f46e5' : '763ebd';
+          users[idx].avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(formValues.name)}&background=${bgColor}&color=fff`;
+
+          localStorage.setItem('esport_users', JSON.stringify(users));
+
+          // If updating active logged-in admin, sync immediately
+          const currentAdmin = JSON.parse(localStorage.getItem('current_user'));
+          if (currentAdmin && currentAdmin.id === id) {
+            localStorage.setItem('current_user', JSON.stringify(users[idx]));
+            currentUser = users[idx];
+            // Sync shell details
+            document.getElementById('sidebar-name').innerText = currentUser.name;
+            document.getElementById('sidebar-avatar').src = currentUser.avatar;
+          }
+
+          Swal.fire('Berjaya!', 'Maklumat akaun pengguna telah dikemaskini.', 'success').then(() => {
+            loadAdminUsers();
+          });
+        }
+      }
+    }
+
+    function deleteUser(id) {
+      if (id === 'admin') {
+        Swal.fire('Ralat', 'Anda tidak boleh memadam akaun Pentadbir utama sistem!', 'error');
+        return;
+      }
+
+      const currentAdmin = JSON.parse(localStorage.getItem('current_user'));
+      if (currentAdmin && currentAdmin.id === id) {
+        Swal.fire('Ralat', 'Anda tidak boleh memadam akaun anda sendiri semasa sedang aktif!', 'error');
+        return;
+      }
+
+      Swal.fire({
+        title: 'Hapus Akaun?',
+        text: "Semua rekod tempahan berkaitan pengguna ini akan dipengaruhi secara kekal!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#fa896b',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Hapus Akaun!',
+        cancelButtonText: 'Batal'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const users = JSON.parse(localStorage.getItem('esport_users')) || [];
+          const filtered = users.filter(u => u.id !== id);
+          localStorage.setItem('esport_users', JSON.stringify(filtered));
+
+          Swal.fire('Dihapuskan!', 'Akaun pengguna telah berjaya dibuang.', 'success').then(() => {
+            loadAdminUsers();
+          });
+        }
+      });
+    }
+
+    // ==================== SCREEN: REPORTS ====================
+    function loadAdminReport() {
+      // Set generated date
+      document.getElementById('report-generated-date').innerText = new Date().toLocaleString('ms-MY');
+
+      const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+      const venues = JSON.parse(localStorage.getItem('esport_venues')) || [];
+      const equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+
+      // Stats counts
+      document.getElementById('report-approved-count').innerText = bookings.filter(b => b.status === 'Approved').length;
+      document.getElementById('report-pending-count').innerText = bookings.filter(b => b.status === 'Pending').length;
+      document.getElementById('report-total-count').innerText = bookings.length;
+
+      const reportTable = document.getElementById('report-table-body');
+      reportTable.innerHTML = '';
+
+      if (bookings.length === 0) {
+        reportTable.innerHTML = `
+          <tr>
+            <td colspan="6" class="px-4 py-6 text-center text-slate-400">Penyata kosong. Tiada tempahan ditemui.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      bookings.forEach(b => {
+        let itemName = 'Item Tidak Ditemui';
+        if (b.booking_type === 'Venue') {
+          const v = venues.find(x => x.id === b.item_id);
+          if (v) itemName = v.name;
+        } else {
+          const e = equipment.find(x => x.id === b.item_id);
+          if (e) itemName = e.name;
+        }
+
+        const dateStr = new Date(b.start_date).toLocaleDateString('ms-MY');
+
+        reportTable.innerHTML += `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/10">
+            <td class="px-4 py-3 font-semibold text-slate-800 dark:text-slate-300">${b.user_id}</td>
+            <td class="px-4 py-3 font-bold text-slate-950 dark:text-white">${itemName}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-400">${b.booking_type === 'Venue' ? 'Gelanggang' : 'Alatan'}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-600 dark:text-slate-400">${dateStr}</td>
+            <td class="px-4 py-3 font-medium">${b.booking_type === 'Venue' ? b.participants + ' Orang' : b.quantity + ' Unit'}</td>
+            <td class="px-4 py-3 font-black text-xs ${b.status === 'Approved' ? 'text-emerald-500' : (b.status === 'Rejected' ? 'text-rose-500' : 'text-amber-500')}">${b.status}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function printReport() {
+      const printContents = document.getElementById('printable-report-area').innerHTML;
+      const originalContents = document.body.innerHTML;
+
+      document.body.innerHTML = `
+        <div class="p-8 max-w-4xl mx-auto" style="font-family: 'Outfit', sans-serif;">
+          ${printContents}
+        </div>
+      `;
+
+      window.print();
+
+      // Restore page content
+      document.body.innerHTML = originalContents;
+      // Re-trigger script reload to fix binds
+      window.location.reload();
+    }
+
+    // Theme Management initialization
+    const themeBtn = document.getElementById('theme-toggle');
+    themeBtn.addEventListener('click', () => {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      }
+    });
+
+    // Logout function
+    function logout() {
+      Swal.fire({
+        title: 'Log Keluar?',
+        text: "Sesi anda akan ditamatkan dari portal.",
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Log Keluar',
+        cancelButtonText: 'Batal'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          currentUser = null;
+          localStorage.removeItem('current_user');
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('screen-login').classList.remove('hidden');
+          document.getElementById('loginForm').reset();
+        }
+      });
+    }
+
+    // App Initialization
+    window.onload = function () {
+      // Set Theme
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+
+      initDatabase();
+
+      const savedUser = localStorage.getItem('current_user');
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        enterApplication();
+      } else {
+        document.getElementById('screen-login').classList.remove('hidden');
+      }
+    };
+  </script>
+
+  <!-- ==================== CALENDAR MODAL ==================== -->
+  <div id="spaCalendarModal"
+    class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div
+      class="glass-card w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh] bg-white dark:bg-slate-950">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-950 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-calendar-days text-brand-500 animate-pulse"></i> Jadual Ketersediaan Sukan
+          </h3>
+          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Rujuk tempahan (Approved) sedia ada untuk item:
+            <span class="font-bold underline text-brand-600 dark:text-brand-400"
+              id="calendar-modal-filter-display">-</span></p>
+        </div>
+        <button onclick="closeCalendarModal()"
+          class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto flex-grow bg-white dark:bg-slate-950">
+        <div id="booking-calendar" class="text-xs min-h-[400px]"></div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800/80 flex justify-end">
+        <button onclick="closeCalendarModal()"
+          class="px-5 py-2 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white text-xs font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all shadow-sm">
+          Tutup Paparan
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

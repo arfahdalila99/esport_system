@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ms" dir="ltr" data-bs-theme="light" data-color-theme="Purple_Theme" data-layout="vertical">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" type="image/png" href="/siscontoh/assets/monster/images/logos/favicon.png" />
+  <link rel="stylesheet" href="/siscontoh/assets/monster/css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <title>E-SPORT: Pengurusan Alatan</title>
+
+  <style>
+    /* Global Typography & Background */
+    body {
+      font-family: 'Outfit', sans-serif !important;
+      background: #f8fafc;
+      background-attachment: fixed;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .card-title,
+    .fw-semibold {
+      font-family: 'Outfit', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+
+    /* Glassmorphism Cards */
+    .stat-card {
+      background: rgba(255, 255, 255, 0.7) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.5) !important;
+      border-radius: 1.25rem !important;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04) !important;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+      overflow: hidden;
+    }
+
+    .sidebar-link.active {
+      background: linear-gradient(135deg, rgba(118, 62, 189, 0.1) 0%, rgba(118, 62, 189, 0.05) 100%) !important;
+      color: #763ebd !important;
+      border-radius: 0.75rem;
+    }
+
+    .page-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1a202c 0%, #4a5568 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Sidebar & Layout Transitions */
+    #main-wrapper .body-wrapper {
+      transition: margin-left 0.2s ease-in-out;
+    }
+
+    @media (min-width: 768px) {
+      #main-wrapper .left-sidebar {
+        left: 0 !important;
+      }
+
+      body[data-sidebartype="full"] #main-wrapper .body-wrapper {
+        margin-left: 260px;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .body-wrapper {
+        margin-left: 60px;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar {
+        width: 60px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar .brand-logo {
+        padding: 0 12px;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar .hide-menu {
+        display: none;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar:hover {
+        width: 260px;
+        z-index: 50;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar:hover .hide-menu {
+        display: inline-block;
+      }
+
+      body[data-sidebartype="mini-sidebar"] #main-wrapper .left-sidebar:hover .brand-logo {
+        padding: 0 24px;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      #main-wrapper .body-wrapper {
+        margin-left: 0 !important;
+      }
+    }
+
+    .app-header {
+      background: transparent !important;
+      box-shadow: none !important;
+      position: relative !important;
+    }
+
+    .body-wrapper {
+      padding-top: 0 !important;
+    }
+
+    .app-header .navbar {
+      min-height: 50px;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .app-header .nav-icon-hover {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .app-header .nav-icon-hover:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    /* Dark Mode Overrides */
+    [data-bs-theme="dark"] body {
+      background: linear-gradient(135deg, #0b0f19 0%, #151b28 100%) !important;
+      color: #e2e8f0;
+    }
+
+    [data-bs-theme="dark"] .stat-card,
+    [data-bs-theme="dark"] .left-sidebar,
+    [data-bs-theme="dark"] .card,
+    [data-bs-theme="dark"] .filter-box {
+      background: rgba(30, 41, 59, 0.7) !important;
+      border-color: rgba(255, 255, 255, 0.05) !important;
+      color: white !important;
+    }
+
+    [data-bs-theme="dark"] .text-dark {
+      color: #f8fafc !important;
+    }
+
+    [data-bs-theme="dark"] .table {
+      color: #cbd5e1 !important;
+    }
+
+    [data-bs-theme="dark"] .table-light th {
+      background-color: rgba(15, 23, 42, 0.5) !important;
+      color: #94a3b8 !important;
+    }
+
+    [data-bs-theme="dark"] .btn-light {
+      background-color: #334155 !important;
+      border-color: #475569 !important;
+      color: white !important;
+    }
+
+    [data-bs-theme="dark"] .form-control {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: white !important;
+    }
+
+    [data-bs-theme="dark"] .dropdown-menu {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+
+    /* ====== PAGINATION ====== */
+    .pagination-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0.5rem 0;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pagination .page-link {
+      border-radius: 8px !important;
+      margin: 0 2px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: #763ebd;
+      border-color: rgba(118, 62, 189, 0.15);
+      transition: all 0.2s;
+    }
+
+    .pagination .page-item.active .page-link {
+      background: #763ebd;
+      border-color: #763ebd;
+      color: white;
+    }
+
+    .pagination .page-link:hover:not(.active) {
+      background: rgba(118, 62, 189, 0.08);
+    }
+
+    .page-info-text {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    /* ====== RED NOTIFICATION BADGE ====== */
+    .notif-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: 0.62rem;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      line-height: 1;
+      border: 2px solid #fff;
+      background: #ef4444;
+      color: white;
+    }
+  </style>
+</head>
+
+<body data-sidebartype="full">
+  <div id="main-wrapper">
+    <!-- Sidebar -->
+    <aside class="left-sidebar with-vertical">
+      <div>
+        <div class="brand-logo d-flex align-items-center justify-content-between px-4" style="height: 70px;">
+          <a href="dashboard.html" class="text-nowrap logo-img d-flex align-items-center gap-2 text-decoration-none">
+            <div class="bg-primary text-white d-flex align-items-center justify-content-center"
+              style="width: 40px; height: 40px; border-radius: 10px;">
+              <i class="ti ti-trophy" style="font-size: 1.5rem;"></i>
+            </div>
+            <b class="fs-5 text-dark">E-SPORT <span class="text-primary">UMT</span></b>
+          </a>
+          <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
+            <i class="ti ti-x fs-8"></i>
+          </div>
+        </div>
+        <nav class="sidebar-nav scroll-sidebar mt-4" data-simplebar>
+          <ul id="sidebarnav">
+            <li class="nav-small-cap">
+              <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+              <span class="hide-menu">Menu Pengguna</span>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="dashboard.html" aria-expanded="false">
+                <i class="ti ti-layout-dashboard"></i>
+                <span class="hide-menu">Laman Utama</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="booking.html" aria-expanded="false">
+                <i class="ti ti-file-plus"></i>
+                <span class="hide-menu">Buat Tempahan</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="my_bookings.html" aria-expanded="false">
+                <i class="ti ti-clipboard-list"></i>
+                <span class="hide-menu">Tempahan Saya</span>
+              </a>
+            </li>
+            <li class="nav-small-cap mt-4">
+              <i class="ti ti-dots nav-small-cap-icon fs-4"></i>
+              <span class="hide-menu">Menu Admin</span>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="admin_dashboard.html" aria-expanded="false">
+                <i class="ti ti-chart-pie"></i>
+                <span class="hide-menu">Dashboard Analitik</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="admin_bookings.html" aria-expanded="false">
+                <i class="ti ti-shield-check"></i>
+                <span class="hide-menu">Pengurusan Tempahan</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link active mb-2" href="admin_equipment.html" aria-expanded="false">
+                <i class="ti ti-package"></i>
+                <span class="hide-menu">Pengurusan Alatan</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="admin_users.html" aria-expanded="false">
+                <i class="ti ti-users"></i>
+                <span class="hide-menu">Pengurusan Admin</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a class="sidebar-link mb-2" href="admin_report.html" aria-expanded="false">
+                <i class="ti ti-file-analytics"></i>
+                <span class="hide-menu">Laporan Tempahan</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="body-wrapper">
+      <header class="app-header bg-transparent border-0 shadow-none">
+        <nav class="navbar navbar-expand-lg navbar-light py-0 px-4">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link sidebartoggler nav-icon-hover ms-n3 text-dark" id="headerCollapse"
+                href="javascript:void(0)">
+                <i class="ti ti-menu-2" style="font-size: 1.5rem;"></i>
+              </a>
+            </li>
+          </ul>
+          <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
+            <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end">
+              <!-- Theme Toggle -->
+              <li class="nav-item">
+                <a class="nav-link nav-icon-hover text-dark" href="javascript:void(0)" id="theme-toggle">
+                  <i class="ti ti-moon fs-7" id="theme-icon"></i>
+                </a>
+              </li>
+              <!-- <li class="nav-item d-none d-lg-block">
+                <a class="nav-link nav-icon-hover text-dark" href="javascript:void(0)" data-bs-toggle="modal"
+                  data-bs-target="#searchModal">
+                  <i class="ti ti-search" style="font-size: 1.25rem;"></i>
+                </a>
+              </li> -->
+              <!-- Notification -->
+              <li class="nav-item dropdown">
+                <a class="nav-link nav-icon-hover text-dark" href="javascript:void(0)" id="drop2"
+                  data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="ti ti-bell" style="font-size: 1.25rem;"></i>
+                  <span class="notif-badge" id="notification_dot">0</span>
+                </a>
+                <div class="dropdown-menu content-dd dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2"
+                  style="min-width: 300px;">
+                  <div class="d-flex align-items-center justify-content-between py-3 px-7">
+                    <h5 class="mb-0 fs-5 fw-semibold">Notifikasi</h5>
+                    <span class="badge bg-primary rounded-4 px-3 py-1 lh-sm" id="notification_count">0 Baru</span>
+                  </div>
+                  <div class="message-body" id="notification_list"
+                    style="max-height: 350px; overflow-y: auto !important;">
+                    <div class="py-6 px-7 text-center text-muted">Tiada notifikasi baru</div>
+                  </div>
+                  <div class="py-4 px-7 mb-1">
+                    <button class="btn btn-outline-danger w-100" onclick="clearAdminNotifications()">Padam Semua
+                      Notifikasi</button>
+                  </div>
+                </div>
+              </li>
+              <!-- Profile -->
+              <li class="nav-item dropdown">
+                <a class="nav-link pe-0" href="javascript:void(0)" id="drop1" data-bs-toggle="dropdown"
+                  aria-expanded="false">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="d-none d-md-block text-dark fw-medium fs-3 admin-name-text">Admin E-Sport</span>
+                    <img src="" class="rounded-circle admin-avatar-img" width="35" height="35" alt="user">
+                  </div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop1"
+                  style="min-width: 240px;">
+                  <div class="profile-dropdown position-relative" data-simplebar>
+                    <div class="py-3 px-7 pb-0">
+                      <h5 class="mb-0 fs-5 fw-semibold">Profil Admin</h5>
+                    </div>
+                    <div class="d-flex align-items-center py-9 mx-7 border-bottom">
+                      <img src="" class="rounded-circle admin-avatar-img" width="45" height="45" alt="user">
+                      <div class="ms-3">
+                        <h5 class="mb-1 fs-3 admin-name-text">Admin E-Sport</h5>
+                        <span class="mb-1 d-block text-muted small">Administrator</span>
+                        <p class="mb-0 d-flex align-items-center gap-2 small">
+                          <i class="ti ti-mail fs-4"></i> <span class="admin-email-text">admin@umt.edu.my</span>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="message-body">
+                      <a href="admin_profile.html" class="py-8 px-7 d-flex align-items-center dropdown-item">
+                        <span class="d-flex align-items-center justify-content-center bg-light rounded-1 p-6">
+                          <i class="ti ti-user-circle text-primary fs-7"></i>
+                        </span>
+                        <div class="w-75 d-inline-block v-middle ps-3">
+                          <h6 class="mb-1 fs-3 fw-semibold lh-base">Profil Pentadbir</h6>
+                          <span class="fs-2 d-block text-body-secondary">Tetapan Akaun Admin</span>
+                        </div>
+                      </a>
+                    </div>
+                    <div class="d-grid py-4 px-7 pt-8">
+                      <button class="btn btn-outline-primary" onclick="logout()">Log Keluar</button>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </header>
+
+      <!-- Header Section -->
+      <div class="container-fluid pt-0 pb-4 px-4">
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+          <div>
+            <h4 class="page-title mb-2">Pengurusan Alatan Sukan</h4>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0 bg-transparent p-0">
+                <li class="breadcrumb-item"><a href="dashboard.html" class="text-muted text-decoration-none"><i
+                      class="ti ti-home me-1"></i>E-SPORT</a></li>
+                <li class="breadcrumb-item active text-primary fw-medium">Alatan Sukan</li>
+              </ol>
+            </nav>
+          </div>
+          <button class="btn btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal"
+            data-bs-target="#addEquipmentModal">
+            <i class="ti ti-plus fs-5"></i> Tambah Alatan Baru
+          </button>
+        </div>
+
+        <div class="row">
+          <div class="col-12">
+            <div class="card stat-card">
+              <div class="card-body p-4">
+                <div class="table-responsive">
+                  <table class="table align-middle text-nowrap mb-0" id="equipment_table">
+                    <thead class="table-light">
+                      <tr>
+                        <th class="ps-4">Nama Alatan</th>
+                        <th>Kuantiti</th>
+                        <th>Lokasi Simpanan</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Tindakan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Populated by JS -->
+                    </tbody>
+                  </table>
+                  <div class="pagination-wrapper" id="pagination_equipment"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Equipment Modal -->
+  <div class="modal fade" id="editEquipmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Kemaskini Alatan</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editEquipmentForm">
+            <input type="hidden" id="edit_eq_id">
+            <div class="mb-3">
+              <label class="form-label">Nama Alatan</label>
+              <input type="text" class="form-control" id="edit_eq_name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Kuantiti</label>
+              <input type="number" class="form-control" id="edit_eq_qty" required min="1">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Lokasi Simpanan</label>
+              <input type="text" class="form-control" id="edit_eq_location" placeholder="Contoh: Stor A / Rak 1"
+                required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="edit_eq_status">
+                <option value="Available">Tersedia</option>
+                <option value="Maintenance">Penyelenggaraan</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Simpan Perubahan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="addEquipmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Tambah Alatan Baru</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addEquipmentForm">
+            <div class="mb-3">
+              <label class="form-label">Nama Alatan</label>
+              <input type="text" class="form-control" id="eq_name" required placeholder="Contoh: Bola Sepak">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Kuantiti</label>
+              <input type="number" class="form-control" id="eq_qty" required min="1" value="1">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Lokasi Simpanan</label>
+              <input type="text" class="form-control" id="eq_location" placeholder="Contoh: Stor Sukan / Rak B"
+                required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="eq_status">
+                <option value="Available">Tersedia</option>
+                <option value="Maintenance">Penyelenggaraan</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Simpan Alatan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header border-bottom-0 pt-4 px-4">
+          <h5 class="modal-title fw-bold" id="searchModalLabel">Carian Pantas Admin</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="input-group mb-3 shadow-sm rounded-3 overflow-hidden border">
+            <span class="input-group-text bg-white border-0"><i class="ti ti-search"></i></span>
+            <input type="text" class="form-control border-0 py-3" placeholder="Cari alatan..." id="search_input">
+            <button class="btn btn-primary px-4" type="button" id="btn_search_submit">Cari</button>
+          </div>
+          <div class="text-muted small">Cari: "Bola", "Raket", "Net"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/siscontoh/assets/monster/libs/jquery/dist/jquery.min.js"></script>
+  <script src="/siscontoh/assets/monster/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    function loadEquipment() {
+      const defaultEquipment = [
+        { id: 1, name: 'Bola Sepak', quantity: 10, location: 'Stor A', status: 'Available', image: 'images/football.png' },
+        { id: 2, name: 'Raket Badminton', quantity: 15, location: 'Stor B', status: 'Available', image: 'images/racket.png' }
+      ];
+      let equipment = JSON.parse(localStorage.getItem('esport_equipment')) || defaultEquipment;
+
+      // Fix missing images in existing localStorage data
+      let fixed = false;
+      equipment.forEach(e => {
+        if (!e.image) {
+          if (e.name.toLowerCase().includes('bola')) e.image = 'images/football.png';
+          else if (e.name.toLowerCase().includes('raket') || e.name.toLowerCase().includes('badminton')) e.image = 'images/racket.png';
+          else if (e.name.toLowerCase().includes('net')) e.image = 'images/net.png';
+          else e.image = 'https://cdn-icons-png.flaticon.com/512/103/103956.png';
+          fixed = true;
+        }
+      });
+      if (fixed || !localStorage.getItem('esport_equipment')) localStorage.setItem('esport_equipment', JSON.stringify(equipment));
+
+      const tbody = $('#equipment_table tbody');
+      tbody.empty();
+
+      equipment.forEach(e => {
+        tbody.append(`
+          <tr>
+            <td class="ps-4">
+              <div class="d-flex align-items-center gap-3">
+                <img src="${e.image}" width="40" height="40" style="object-fit: contain;">
+                <span class="fw-bold text-dark">${e.name}</span>
+              </div>
+            </td>
+            <td>${e.quantity} Unit</td>
+            <td><span class="text-muted"><i class="ti ti-map-pin me-1"></i>${e.location || 'Tiada Lokasi'}</span></td>
+            <td><span class="badge bg-${e.status === 'Available' ? 'success' : 'warning'}-subtle text-${e.status === 'Available' ? 'success' : 'warning'}">${e.status}</span></td>
+            <td class="text-end pe-4">
+              <button class="btn btn-sm btn-info me-1" onclick="openEditModal(${e.id})"><i class="ti ti-pencil"></i></button>
+              <button class="btn btn-sm btn-danger" onclick="deleteEquipment(${e.id})"><i class="ti ti-trash"></i></button>
+            </td>
+          </tr>
+        `);
+      });
+
+      // Setup pagination
+      setupPagination('equipment_table', 'pagination_equipment', 8);
+    }
+
+    // ====== PAGINATION FUNCTION ======
+    function setupPagination(tableId, wrapperId, pageSize) {
+      pageSize = pageSize || 8;
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const wrapper = document.getElementById(wrapperId);
+      if (!wrapper) return;
+
+      const allRows = Array.from(table.querySelectorAll('tbody tr'));
+      const total = allRows.length;
+      if (total === 0) { wrapper.innerHTML = ''; return; }
+      const totalPages = Math.ceil(total / pageSize);
+      let current = 1;
+
+      function render(page) {
+        current = page;
+        allRows.forEach((r, i) => {
+          r.style.display = (i >= (page - 1) * pageSize && i < page * pageSize) ? '' : 'none';
+        });
+
+        const start = (page - 1) * pageSize + 1;
+        const end = Math.min(page * pageSize, total);
+
+        let html = `<div class="page-info-text">Menunjukkan ${start}–${end} daripada ${total} rekod</div>`;
+        if (totalPages > 1) {
+          html += '<ul class="pagination mb-0">';
+          html += `<li class="page-item ${page === 1 ? 'disabled' : ''}"><a class="page-link" href="#" data-p="${page - 1}">&lsaquo;</a></li>`;
+          for (let p = 1; p <= totalPages; p++) {
+            if (totalPages > 7 && p !== 1 && p !== totalPages && Math.abs(p - page) > 2) {
+              if (p === 2 || p === totalPages - 1) html += '<li class="page-item disabled"><span class="page-link">…</span></li>';
+              continue;
+            }
+            html += `<li class="page-item ${p === page ? 'active' : ''}"><a class="page-link" href="#" data-p="${p}">${p}</a></li>`;
+          }
+          html += `<li class="page-item ${page === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" data-p="${page + 1}">&rsaquo;</a></li>`;
+          html += '</ul>';
+        }
+        wrapper.innerHTML = html;
+
+        wrapper.querySelectorAll('a.page-link[data-p]').forEach(a => {
+          a.addEventListener('click', e => {
+            e.preventDefault();
+            const p = parseInt(a.getAttribute('data-p'));
+            if (p >= 1 && p <= totalPages) render(p);
+          });
+        });
+      }
+      render(1);
+    }
+
+    $('#addEquipmentForm').on('submit', function (e) {
+      e.preventDefault();
+      let equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+      const name = $('#eq_name').val();
+      let img = 'https://cdn-icons-png.flaticon.com/512/103/103956.png';
+      if (name.toLowerCase().includes('bola')) img = 'images/football.png';
+      else if (name.toLowerCase().includes('raket') || name.toLowerCase().includes('badminton')) img = 'images/racket.png';
+      else if (name.toLowerCase().includes('net')) img = 'images/net.png';
+
+      const newEq = {
+        id: Date.now(),
+        name: name,
+        quantity: $('#eq_qty').val(),
+        location: $('#eq_location').val(),
+        status: $('#eq_status').val(),
+        image: img
+      };
+      equipment.push(newEq);
+      localStorage.setItem('esport_equipment', JSON.stringify(equipment));
+      $('#addEquipmentModal').modal('hide');
+      Swal.fire('Berjaya', 'Alatan baru telah ditambah', 'success');
+      loadEquipment();
+      this.reset();
+    });
+
+    function openEditModal(id) {
+      let equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+      const item = equipment.find(e => e.id == id);
+      if (item) {
+        $('#edit_eq_id').val(item.id);
+        $('#edit_eq_name').val(item.name);
+        $('#edit_eq_qty').val(item.quantity);
+        $('#edit_eq_location').val(item.location || item.condition); // Fallback for old data
+        $('#edit_eq_status').val(item.status);
+        $('#editEquipmentModal').modal('show');
+      }
+    }
+
+    $('#editEquipmentForm').on('submit', function (e) {
+      e.preventDefault();
+      let equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+      const id = $('#edit_eq_id').val();
+      const index = equipment.findIndex(e => e.id == id);
+
+      if (index !== -1) {
+        const name = $('#edit_eq_name').val();
+        let img = equipment[index].image || 'https://cdn-icons-png.flaticon.com/512/103/103956.png';
+
+        // Auto-update image if name changed significantly (optional but good for this prototype)
+        if (name.toLowerCase().includes('bola')) img = 'images/football.png';
+        else if (name.toLowerCase().includes('raket') || name.toLowerCase().includes('badminton')) img = 'images/racket.png';
+        else if (name.toLowerCase().includes('net')) img = 'images/net.png';
+
+        equipment[index] = {
+          id: parseInt(id),
+          name: name,
+          quantity: $('#edit_eq_qty').val(),
+          location: $('#edit_eq_location').val(),
+          status: $('#edit_eq_status').val(),
+          image: img
+        };
+        localStorage.setItem('esport_equipment', JSON.stringify(equipment));
+        $('#editEquipmentModal').modal('hide');
+        Swal.fire('Berjaya', 'Alatan telah dikemaskini', 'success');
+        loadEquipment();
+      }
+    });
+
+    function deleteEquipment(id) {
+      Swal.fire({
+        title: 'Hapus?',
+        text: "Pasti mahu hapus alatan ini?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, hapus'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          let equipment = JSON.parse(localStorage.getItem('esport_equipment')) || [];
+          equipment = equipment.filter(e => e.id !== id);
+          localStorage.setItem('esport_equipment', JSON.stringify(equipment));
+          loadEquipment();
+        }
+      });
+    }
+
+    $(document).ready(function () {
+      const defaultAdmin = {
+        name: 'Admin E-Sport',
+        email: 'admin@umt.edu.my',
+        staff_id: 'STAFF-123',
+        phone: '012-9999999',
+        avatar: 'https://ui-avatars.com/api/?name=Admin+ESport&background=763ebd&color=fff'
+      };
+
+      function loadAdminData() {
+        const admin = JSON.parse(localStorage.getItem('esport_admin')) || defaultAdmin;
+        $('.admin-name-text').text(admin.name);
+        $('.admin-email-text').text(admin.email);
+        $('.admin-avatar-img').attr('src', admin.avatar);
+      }
+
+      // Theme Management
+      function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+      }
+
+      function updateThemeIcon(theme) {
+        const icon = $('#theme-icon');
+        if (theme === 'dark') {
+          icon.removeClass('ti-moon').addClass('ti-sun');
+        } else {
+          icon.removeClass('ti-sun').addClass('ti-moon');
+        }
+      }
+
+      $('#theme-toggle').on('click', function () {
+        const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+        document.documentElement.setAttribute('data-bs-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+      });
+
+      initTheme();
+      loadAdminData();
+      loadEquipment();
+
+      // Logout Function
+      window.logout = function () {
+        Swal.fire({
+          title: 'Log Keluar?',
+          text: "Adakah anda pasti mahu keluar dari sistem admin?",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#763ebd',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Ya, Keluar',
+          cancelButtonText: 'Batal'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = 'index.html';
+          }
+        });
+      };
+
+      function checkNotifications() {
+        const bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+        const pending = bookings.filter(b => b.status === 'Pending' && !b.read);
+
+        const count = pending.length;
+        if (count > 0) {
+          $('#notification_dot').text(count).css('display', 'inline-flex');
+          $('#notification_count').text(count + ' Baru');
+
+          const list = $('#notification_list');
+          list.empty();
+
+          pending.forEach(b => {
+            list.append(`
+              <a href="admin_bookings.html" class="py-3 px-7 d-flex align-items-center dropdown-item border-bottom gap-3">
+                <span class="d-flex align-items-center justify-content-center bg-light rounded-circle p-2" style="min-width: 40px; height: 40px;">
+                  <i class="ti ti-alert-circle text-warning fs-6"></i>
+                </span>
+                <div class="d-inline-block v-middle">
+                  <h6 class="mb-0 fs-3 fw-semibold lh-base">Tempahan Baharu</h6>
+                  <span class="fs-2 d-block text-body-secondary text-truncate" style="max-width: 180px;">${b.item} - ${b.id}</span>
+                </div>
+              </a>
+            `);
+          });
+        } else {
+          $('#notification_dot').hide();
+          $('#notification_count').text('0 Baru');
+          $('#notification_list').html('<div class="py-6 px-7 text-center text-muted">Tiada permohonan baharu</div>');
+        }
+      }
+
+      window.clearAdminNotifications = function () {
+        let bookings = JSON.parse(localStorage.getItem('esport_bookings')) || [];
+        bookings.forEach(b => {
+          if (b.status === 'Pending') b.read = true;
+        });
+        localStorage.setItem('esport_bookings', JSON.stringify(bookings));
+        checkNotifications();
+      }
+
+      checkNotifications();
+      setInterval(checkNotifications, 10000);
+
+      // Search Submit
+      function performSearch() {
+        const val = $('#search_input').val().toLowerCase();
+        $('#equipment_table tbody tr').filter(function () {
+          $(this).toggle($(this).text().toLowerCase().indexOf(val) > -1)
+        });
+        $('#searchModal').modal('hide');
+      }
+
+      $('#btn_search_submit').on('click', performSearch);
+      $('#search_input').on('keypress', function (e) {
+        if (e.which == 13) {
+          performSearch();
+        }
+      });
+
+      // Sidebar Toggle
+      $('.sidebartoggler').on('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var mainWrapper = $('#main-wrapper');
+        if ($(window).width() < 1199) {
+          mainWrapper.toggleClass('show-sidebar');
+        } else {
+          var currentType = mainWrapper.attr('data-sidebartype') || $('body').attr('data-sidebartype');
+          var newType = (currentType === 'full') ? 'mini-sidebar' : 'full';
+          $('body').attr('data-sidebartype', newType);
+          mainWrapper.attr('data-sidebartype', newType);
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
